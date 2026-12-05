@@ -1,0 +1,14 @@
+# Trabajo intermedio de los vídeos (se regenera con video-fuente/charlas.py)
+video-fuente/build-*/
+video-fuente/cache-voz/
+video-fuente/*.json
+video-fuente/prueba-*.png
+*-bruto.mp4
+# Capturas de las pruebas automáticas
+capturas/
+# Datos y basura local
+*.sqlite
+__pycache__/
+node_modules/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,130 @@
+# Teclagol · curso de mecanografía con hilo de fútbol
+
+Curso de mecanografía gratuito y en español para aprender a escribir con los diez dedos sin mirar el teclado.
+El alumno es el fichaje nuevo y el míster Rayo le guía por una temporada de 10 competiciones, con vídeos,
+entrenos, partidos contra un rival, penaltis, cromos, trofeos, tienda y diploma final. Incluye una **Escuela de
+teclado** para quien empieza a usar un ordenador (Intro, flechas, borrar, mayúsculas, copiar y pegar…).
+Vale para niños, adultos y mayores: tres modos de juego y ejercicios que se adaptan a cada alumno.
+
+**Pruébalo:** https://edades.rekire.com/mecanografia/
+
+Hecho por [Rekire](https://rekire.com). El formato (aventura por misiones con vídeos, juegos, algoritmo
+adaptativo, examen y diploma) está inspirado en cursos como TypeTopia; el código, el personaje, los textos y las
+ilustraciones son propios.
+
+| | |
+|---|---|
+| ![Vestuario](docs/vestuario.png) | ![Entreno](docs/entreno.png) |
+| ![Penaltis](docs/penaltis.png) | ![Escuela de teclado](docs/escuela.png) |
+
+## Ponerlo en tu web
+
+HTML + CSS + JS sin compilar y sin dependencias: no hay nada que instalar ni que construir.
+
+1. Copia a una carpeta de tu web `index.html`, `padres.html`, `estilos.css`, los `.js`, `api.php` y las carpetas
+   `video/`, `voz/` e `img/`.
+2. Ábrela en el navegador. Ya funciona: el progreso se guarda en el navegador (`localStorage`, clave `teclagol.v1`),
+   con varios jugadores por equipo.
+3. Opcional, con PHP 7.4 o superior y SQLite: `api.php` guarda el progreso en el servidor por familias y activa el
+   panel para padres. La base se crea sola en una carpeta `teclagol-datos` **dos niveles por encima** de la del juego
+   (con la web en `public_html/mecanografia`, queda en `~/teclagol-datos`, fuera de lo que se sirve). Si tu
+   alojamiento es distinto, cambia esa ruta en `base()` y comprueba que no sea accesible por web.
+
+Sin PHP el juego funciona igual, solo en local. Para probarlo en tu equipo: `python -m http.server` en la carpeta.
+
+## Créditos y licencia
+
+- Código: licencia **MIT** (fichero `LICENSE`). Puedes usarlo, modificarlo y publicarlo, también en un colegio,
+  una academia o un proyecto comercial, conservando el aviso de copyright.
+- Ilustraciones, vídeos y voces (`arte/`, `img/`, `video/`, `voz/`): **CC BY 4.0**, citando
+  «Teclagol, de Rekire (https://rekire.com)».
+- Si lo publicas, agradecemos que mantengas la línea «Hecho por rekire.com» de la pantalla de jugadores.
+- Las voces están generadas con ElevenLabs, las ilustraciones con Gemini y los vídeos con Remotion.
+
+Las carpetas `herramientas/` y `video-fuente/` son los guiones con los que se prueba, se publica y se generan los
+vídeos en el entorno de Rekire: usan rutas (`C:/IAS/...`), un alias de SSH y claves que no están en este
+repositorio. Sirven de referencia; para usar el curso no hacen falta.
+
+## Ficheros
+
+| Fichero | Qué lleva |
+|---|---|
+| `datos.js` | teclado y dedos, las 10 competiciones (`MODULOS`), misiones, frases, cromos, trofeos, tienda, modos |
+| `motor.js` | guardado, estadística por tecla y **generador adaptativo** de ejercicios |
+| `juegos.js` | sonido, entrada de teclado, teclado/manos en pantalla y los juegos: teclear (entreno, partido, examen), penaltis, portero |
+| `academia.js` | **Escuela de teclado**: 10 lecciones de teclas que no son letras (`LECCIONES`), teclado completo en pantalla y mini editor con cursor |
+| `app.js` | pantallas, vídeos, estrellas, premios, álbum, vitrina, tienda, progreso, diploma |
+| `palabras.js` | ~600 palabras frecuentes; el generador solo usa las que se pueden teclear con lo ya aprendido |
+| `video/`, `voz/`, `img/` | lo generado: charlas del míster (mp4), sus frases (mp3) y su avatar |
+| `arte/` | ilustraciones fuente (Gemini). No se suben |
+| `video-fuente/` | `charlas.py`: textos de voz, locución ElevenLabs y render con Remotion. No se sube |
+| `herramientas/` | `subir.sh`, `probar.js` (recorrido Playwright), `imagen.py` y `escenas.sh` (Gemini). No se suben |
+
+## Cómo se adapta al alumno
+
+- Cada tecla guarda acierto reciente, tiempo medio y veces tecleada (`registrar`, `dominio` en `motor.js`).
+- Los textos se generan dando más peso a las teclas flojas, lentas y nuevas (`peso`, `bolsa`).
+- La longitud del ejercicio sale de la velocidad real del alumno (`largoObjetivo`).
+- En el partido, el rival corre al 85 % de la velocidad del alumno y afloja un 10 % tras cada derrota.
+- El tiempo de cada penalti y la caída de los balones del portero salen del tiempo medio por tecla.
+- Tres modos (Peque, Normal, Tranquilo): tamaño de letra, tiempos y umbrales de estrellas.
+
+## Escuela de teclado
+
+Para quien empieza a usar un ordenador. Va aparte de la temporada (sección propia en el vestuario) y no bloquea nada.
+Lecciones: Espacio e Intro · flechas · Retroceso y Supr · Mayús y Bloq Mayús · números · signos (¿? ¡! @ €) ·
+Tab y Esc · Inicio y Fin · copiar y pegar · cortar, deshacer y guardar. Nunca se suspende: 3 estrellas con 2 fallos
+o menos, 2 con hasta 7, 1 en adelante. Se guarda en `p.academia` (`{id: estrellas}`).
+
+- Una lección es una lista de pasos de tipo `tecla`, `escribir`, `editar`, `flechas` o `campos` (cabecera de `academia.js`).
+- Las pistas de qué tecla pulsar (`COMO`) salen de `TECLADO_COMPLETO`, que es la distribución **española**; lo que se
+  comprueba es el carácter que llega, así que con otra distribución funciona pero las luces no coinciden.
+- Los atajos se simulan dentro del mini editor (no tocan el portapapeles real). No se enseñan los que el navegador
+  no deja interceptar (Ctrl+W, Ctrl+T, Ctrl+N, Alt+Tab, tecla Windows).
+- Necesita teclado físico: en móvil se avisa y no se puede hacer.
+- Prueba: `node C:/IAS/edades/mecanografia/herramientas/probar-escuela.js <url>`.
+
+## Operaciones
+
+```bash
+bash edades/mecanografia/herramientas/subir.sh                       # subir (añade y sustituye, no borra)
+node C:/IAS/edades/mecanografia/herramientas/probar.js <url> 390 800 # recorrido de prueba con capturas
+python edades/mecanografia/video-fuente/charlas.py m3                # rehacer un vídeo (ElevenLabs + Remotion)
+BORRADOR=1 FOTOGRAMA=300 python edades/mecanografia/video-fuente/charlas.py m3   # ensayo gratis, un PNG
+bash edades/mecanografia/herramientas/escenas.sh m3                  # rehacer una ilustración
+```
+
+## Servidor: familias, guardado y panel para padres
+
+- `api.php` (único PHP): acciones `crear`, `entrar`, `guardar`, `padres`, `borrar`, todas POST con JSON.
+- Una **familia** tiene un código de 8 caracteres (lo usan los niños en cada equipo para cargar y guardar) y una
+  contraseña (solo panel de padres y borrar). Se crea desde la pantalla de jugadores.
+- Datos: SQLite en `~/teclagol-datos/teclagol.sqlite`, **fuera del docroot**. Solo nombre de pila y estadística.
+- `limpiar_perfil()` reconstruye cada jugador campo a campo antes de guardarlo: el servidor no almacena nada
+  que no encaje en el esquema (el juego y el panel pintan esos datos). **Campo nuevo en el perfil = añadirlo ahí**,
+  o se pierde al sincronizar.
+- `nube.js` sincroniza: al abrir baja y mezcla (gana la versión más reciente de cada jugador); tras cada guardado
+  sube a los 2,5 s; al ocultar la pestaña, `sendBeacon`. Sin red el juego sigue en local.
+- `padres.html` + `padres.js`: minutos por día, días entrenados, velocidad, teclas que más cuestan, borrar jugador.
+
+## Despliegue y vuelta atrás
+
+`subir.sh` deja antes una copia del código publicado en `~/copias-teclagol/AAAAMMDD-HHMMSS.tgz` (las 10 últimas, sin
+vídeos) y pasa `php -l` a `api.php` en una carpeta temporal: si falla, no publica nada.
+
+```bash
+ssh edades 'ls -1t ~/copias-teclagol'                                                  # copias que hay
+ssh edades 'tar xzf ~/copias-teclagol/<copia>.tgz -C ~/public_html'                    # volver a esa versión
+```
+
+Las familias y su progreso están en `~/teclagol-datos`: no se tocan al subir ni al volver atrás. Quitarlo todo:
+`rm -rf ~/public_html/mecanografia ~/teclagol-datos ~/copias-teclagol`.
+
+## A tener en cuenta
+
+- Al cambiar un `.js` o el CSS, subir el `?v=` de `index.html`: el hosting los cachea.
+- Las frases de `FRASES_MISTER` (`datos.js`) con voz están duplicadas en `charlas.py` (`FRASES`), en el mismo orden.
+- El texto de voz de las charlas deletrea las letras («efe», «jota»); las teclas saltan en el vídeo cuando
+  el míster dice esa palabra por última vez, así que la lista de teclas va al final del texto.
+- La composición de Remotion vive en `shared/anuncios/src/Teclagol.jsx` (+ `entrada-teclagol.js`); en `video-fuente/remotion/` hay una copia.
+- Sin emojis recientes (🪙, 🪩): Windows 10 no los pinta.
