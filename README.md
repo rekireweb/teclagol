@@ -36,7 +36,7 @@ Sin PHP el juego funciona igual, solo en local. Para probarlo en tu equipo: `pyt
 
 - Código: licencia **MIT** (fichero `LICENSE`). Puedes usarlo, modificarlo y publicarlo, también en un colegio,
   una academia o un proyecto comercial, conservando el aviso de copyright.
-- Ilustraciones, vídeos y voces (`arte/`, `img/`, `video/`, `voz/`): **CC BY 4.0**, citando
+- Ilustraciones, vídeos y voces (`arte/`, `img/`, `video/`, `voz/`): **CC BY 4.0** (`LICENSE-MEDIA.md`), citando
   «Teclagol, de Rekire (https://rekire.com)».
 - Si lo publicas, agradecemos que mantengas la línea «Hecho por rekire.com» de la pantalla de jugadores.
 - Las voces están generadas con ElevenLabs, las ilustraciones con Gemini y los vídeos con Remotion.
