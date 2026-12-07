@@ -141,7 +141,7 @@ const MUSICA = {
     has: '¡Has superado: {m}!', completada: 'Gira mundial completada', nuevoCromo: '¡Fotocarta nueva!', sinConseguir: 'Sin conseguir',
     unSobre: 'Tienes un sobre', variosSobres: 'Tienes {n} sobres', sobreDesc: '3 fotocartas en cada uno. Las teclas difíciles son las cartas más raras.',
     sobreTienda: 'Sobre de 3 fotocartas', grito: 'El coro del público', gritoAyuda: 'Escribe lo que canta el público para abrir el sobre',
-    reloj: 'Contrarreloj de la estilista', diplomaCurso: 'TECLAPOP · CURSO DE MECANOGRAFÍA', diplomaTexto: 'por completar la gira mundial y escribir al tacto, con los diez dedos y sin mirar el teclado.',
+    reloj: 'Contrarreloj de la estilista', diplomaCurso: 'TECLAPOP · CURSO DE MECANOGRAFÍA', diplomaSub: 'Gira mundial completada · escritura al tacto', diplomaTexto: 'por completar la gira mundial y escribir al tacto, con los diez dedos y sin mirar el teclado.',
     firma: 'Estela', firmaCargo: 'Coach de la academia', sello: '🎤', medallaVacia: '🎤', saludoHoy: '¡Buen ensayo hoy! ¿Otra misión?',
     saludoRacha: 'Llevas {n} días seguidos. ¡Hoy no se rompe la racha!', inicio3: 'Empiezo en el Festival de verano', escuelaSub: 'Para quien empieza con el ordenador: Intro, borrar, flechas, números, signos y atajos',
     rojaVar: '¡Micro acoplado!', rev: '● MESA DE SONIDO', nuevaVar: 'Nuevo ajuste: ',

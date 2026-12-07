@@ -39,11 +39,14 @@ const App = {
     $('#a-borrar').onclick = () => this.modal(`<h2>¿Borrar a ${esc(this.perfil.nombre)}?</h2><p>Se pierde todo su progreso y no se puede deshacer.</p>
       <div class="botones centro"><button class="sec" onclick="App.cerrarModal()">No</button><button class="peligro" onclick="App.borrar()">Sí, borrar</button></div>`);
     this.ir(this.perfil ? 'menu' : 'perfiles');
-    Nube.bajar().then((ok) => { if (ok && (this.pantalla === 'menu' || this.pantalla === 'perfiles')) { this.perfil = Datos.perfil(); this.ir(this.pantalla); } });
+    Nube.bajar().then((ok) => {
+      if (!ok) return; this.perfil = Datos.perfil();
+      if ((this.pantalla === 'menu' || this.pantalla === 'perfiles') && !document.getElementById('apertura')) this.ir(this.pantalla);
+    });
   },
   ir(nombre) {
     Teclear.parar(); Penaltis.parar(); Portero.parar(); Academia.parar(); Arcade.parar(); Sonido.callar();
-    const ap = document.getElementById('apertura'); if (ap) ap.remove();
+    this.cerrarApertura();
     if (nombre !== 'resultado' && nombre !== 'diploma') $('#confeti').innerHTML = '';
     const v = $('#v-video'); if (nombre !== 'video') { v.pause(); }
     if (nombre !== 'perfiles' && nombre !== 'nuevo' && !this.perfil) nombre = 'perfiles';
@@ -53,6 +56,8 @@ const App = {
     window.scrollTo(0, 0);
   },
   salir() { this.ir(this.perfil ? 'menu' : 'perfiles'); },
+  // Quita el sobre abierto (si lo hay) soltando el teclado y su reloj
+  cerrarApertura() { const ap = document.getElementById('apertura'); if (!ap) return; if (ap.cerrar) ap.cerrar(); else ap.remove(); },
   aplicar() {
     const p = this.perfil; const b = document.body;
     if (p) { p.tema = TEMAS[p.tema] ? p.tema : 'futbol'; p.look = p.look || 'chandal'; p.micro = p.micro || 'clasico'; p.escenario = p.escenario || 'sala'; }
@@ -433,7 +438,9 @@ const App = {
     return { tipo, titulo: 'Rasga el sobre', texto, ayuda: 'Cada letra bien escrita rasga un poco más el sobre', premio: 'Sin fallos: una carta mejorada' };
   },
   abrirSobre() {
-    const p = this.perfil; if (!(+p.sobres > 0)) return;
+    // Un solo sobre a la vez: el botón que lo abrió se queda con el foco, y un Intro o un espacio lo pulsaría otra vez
+    const p = this.perfil; if (!(+p.sobres > 0) || document.getElementById('apertura')) return;
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     const r = this.retoSobre(); const chars = [...r.texto]; let pos = 0; let fallos = 0; let t0 = 0; let reloj = 0; let tarde = false;
     const ap = document.createElement('div'); ap.className = 'apertura'; ap.id = 'apertura';
     ap.innerHTML = `<div class="rayos"></div><h2>${esc(r.titulo)}</h2><div class="sobre-reto"><img class="sobre" src="${Tema.img('img/iconos/sobre.webp')}" alt=""><i class="rasgo" id="rt-rasgo"></i></div>
@@ -441,30 +448,33 @@ const App = {
       <p class="nota" id="rt-nota">${esc(r.ayuda)}</p><small class="reto-premio">⭐ ${esc(r.premio)}</small></div>
       <div class="botones centro" style="position:relative"><button class="sec mini" id="ap-luego">Abrir más tarde</button></div>`;
     document.body.appendChild(ap); Sonido.tono(300, 0.3, 'sine', 0.05);
+    const q = (sel) => ap.querySelector(sel); const vivo = () => ap.isConnected;
+    ap.cerrar = () => { clearInterval(reloj); Entrada.parar(); ap.remove(); };
     const pintar = () => {
-      $('#rt-texto').innerHTML = chars.map((c, i) => `<span class="${i < pos ? 'hecho' : i === pos ? 'actual' : ''}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
-      $('#rt-rasgo').style.width = (pos / chars.length) * 100 + '%';
+      q('#rt-texto').innerHTML = chars.map((c, i) => `<span class="${i < pos ? 'hecho' : i === pos ? 'actual' : ''}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
+      q('#rt-rasgo').style.width = (pos / chars.length) * 100 + '%';
     };
     pintar();
-    $('#ap-luego').onclick = () => { clearInterval(reloj); Entrada.parar(); ap.remove(); };
+    q('#ap-luego').onclick = ap.cerrar;
     Entrada.activar((c) => {
       if (!t0) {
         t0 = performance.now();
         if (r.ms) reloj = setInterval(() => {
-          const q = 1 - (performance.now() - t0) / r.ms; const b = $('#rt-reloj'); if (!b) return clearInterval(reloj);
-          b.style.width = Math.max(0, q) * 100 + '%';
-          if (q <= 0 && !tarde) { tarde = true; clearInterval(reloj); $('#rt-nota').textContent = 'Se acabó el tiempo: termina igualmente para abrirlo'; Sonido.fallo(); }
+          const resto = 1 - (performance.now() - t0) / r.ms; const b = q('#rt-reloj'); if (!b || !vivo()) return clearInterval(reloj);
+          b.style.width = Math.max(0, resto) * 100 + '%';
+          if (resto <= 0 && !tarde) { tarde = true; clearInterval(reloj); q('#rt-nota').textContent = 'Se acabó el tiempo: termina igualmente para abrirlo'; Sonido.fallo(); }
         }, 60);
       }
       const esperado = chars[pos];
+      if (!vivo()) return Entrada.parar();
       if (c !== esperado) {
         fallos++; registrar(p, esperado, false, 0); Sonido.error();
-        const t = $('#rt-texto'); t.classList.remove('temblor'); void t.offsetWidth; t.classList.add('temblor'); return;
+        const t = q('#rt-texto'); t.classList.remove('temblor'); void t.offsetWidth; t.classList.add('temblor'); return;
       }
       registrar(p, esperado, true, 0); pos++; Sonido.tecla(pos); pintar();
       const sb = ap.querySelector('.sobre'); sb.classList.remove('tira'); void sb.offsetWidth; sb.classList.add('tira');
       if (pos < chars.length) return;
-      clearInterval(reloj); Entrada.parar(); ap.querySelector('.reto').remove(); $('#ap-luego').parentNode.remove();
+      clearInterval(reloj); Entrada.parar(); q('.reto').remove(); q('#ap-luego').parentNode.remove();
       revelar(fallos === 0 && !tarde);
     });
 
@@ -477,23 +487,30 @@ const App = {
     ap.insertAdjacentHTML('beforeend', `<p class="nota" style="position:relative">${perfecto ? '¡Reto perfecto! Una de tus cartas sale mejorada' : '¡Abierto! La próxima vez, sin fallos, sale una carta mejor'}</p>`);
     if (perfecto) { Sonido.premio(); this.confeti(30); }
     const abrir = () => {
-      const s = ap.querySelector('.sobre'); if (!s || s.classList.contains('abre')) return;
+      const s = q('.sobre'); if (!vivo() || !s || s.classList.contains('abre')) return;
       s.classList.add('abre'); Sonido.tono(200, 0.6, 'sawtooth', 0.04); Sonido.tono(400, 0.6, 'sawtooth', 0.03, 0.2);
       setTimeout(() => {
-        s.closest('.sobre-reto').remove(); ap.querySelectorAll('.nota').forEach((x, k) => { if (k) x.remove(); }); ap.querySelector('.nota').textContent = '';
-        ap.insertAdjacentHTML('beforeend', `<div class="cartas">${cartas.map((c, i) => `<div class="hueco-carta"><div class="giro ${this.rareza(c)}" id="giro-${i}">${this.cromo(c, true)}<div class="dorso">${Tema.id === 'musica' ? '♪' : 'TG'}</div></div></div>`).join('')}</div>`);
-        cartas.forEach((c, i) => setTimeout(() => {
-          const g = $('#giro-' + i); if (!g) return; g.classList.add('vista');
+        if (!vivo()) return;
+        s.closest('.sobre-reto').remove(); ap.querySelectorAll('.nota').forEach((x, k) => { if (k) x.remove(); }); q('.nota').textContent = '';
+        ap.insertAdjacentHTML('beforeend', `<div class="cartas">${cartas.map((c, i) => `<div class="hueco-carta"><div class="giro ${this.rareza(c)}" data-i="${i}">${this.cromo(c, true)}<div class="dorso">${Tema.id === 'musica' ? '♪' : 'TG'}</div></div></div>`).join('')}</div>`);
+        // Cada carta se da la vuelta sola; tocarla la adelanta. Los botones salen tras la última, pase lo que pase
+        let vueltas = 0; let botones = false;
+        const ponerBotones = () => {
+          if (botones || !vivo()) return; botones = true;
+          ap.insertAdjacentHTML('beforeend', `<div class="botones centro" style="position:relative">${+p.sobres > 0 ? `<button class="prim ap-otro">Abrir otro (${+p.sobres})</button>` : ''}<button class="sec ap-album">Ver el álbum</button><button class="sec ap-cerrar">Seguir</button></div>`);
+          const fuera = () => ap.cerrar();
+          q('.ap-cerrar').onclick = () => { fuera(); if (this.pantalla === 'menu' || this.pantalla === 'album' || this.pantalla === 'tienda') this.ir(this.pantalla); };
+          q('.ap-album').onclick = () => { fuera(); this.ir('album'); };
+          if (q('.ap-otro')) q('.ap-otro').onclick = () => { fuera(); this.abrirSobre(); };
+        };
+        const girar = (i) => {
+          const c = cartas[i]; const g = q(`.giro[data-i="${i}"]`); if (!vivo() || !g || g.classList.contains('vista')) return; g.classList.add('vista');
           const rz = this.rareza(c); if (rz === 'leyenda' || rz === 'epica') { Sonido.premio(); this.confeti(rz === 'leyenda' ? 80 : 35); } else Sonido.tono(700 + i * 120, 0.15, 'triangle', 0.07);
-          ap.querySelector('.nota').textContent = `${c.nombre}${nuevas[i] ? ' · ¡nuevo!' : ' · repetido, +15 monedas'}`;
-          if (i === cartas.length - 1) setTimeout(() => {
-            ap.insertAdjacentHTML('beforeend', `<div class="botones centro" style="position:relative">${+p.sobres > 0 ? `<button class="prim" id="ap-otro">Abrir otro (${+p.sobres})</button>` : ''}<button class="sec" id="ap-album">Ver el álbum</button><button class="sec" id="ap-cerrar">Seguir</button></div>`);
-            const fuera = () => { ap.remove(); };
-            $('#ap-cerrar').onclick = () => { fuera(); if (this.pantalla === 'menu' || this.pantalla === 'album') this.ir(this.pantalla); };
-            $('#ap-album').onclick = () => { fuera(); this.ir('album'); };
-            if ($('#ap-otro')) $('#ap-otro').onclick = () => { fuera(); this.abrirSobre(); };
-          }, 700);
-        }, 500 + i * 900));
+          q('.nota').textContent = `${c.nombre}${nuevas[i] ? ' · ¡nuevo!' : ' · repetido, +15 monedas'}`;
+          if (++vueltas === cartas.length) setTimeout(ponerBotones, 700);
+        };
+        ap.querySelectorAll('.giro').forEach((g) => (g.onclick = () => girar(+g.dataset.i)));
+        cartas.forEach((c, i) => setTimeout(() => girar(i), 500 + i * 900));
       }, 650);
     };
     setTimeout(abrir, 500);
@@ -517,9 +534,13 @@ const App = {
     }).join('');
     const secs = Tema.def().tienda;
     $('#ti-secciones').innerHTML = secs.slice(0, 2).map(([t, n]) => `<h3>${n}</h3><div class="tienda">${fila(t)}</div>`).join('') +
-      `<h3>${Tema.t('sobresTit', 'Sobres de cromos')}</h3><div class="tienda"><button class="articulo" id="ti-sobre" ${p.monedas < 120 ? 'disabled' : ''}><img class="foto" src="${Tema.img('img/iconos/sobre.webp')}" alt=""><b>${Tema.t('sobreTienda', 'Sobre de 3 cromos')}</b><small>💰 120</small></button></div>` +
+      `<h3>${Tema.t('sobresTit', 'Sobres de cromos')}</h3><div class="tienda"><button class="articulo${p.monedas < 120 ? ' falta' : ''}" id="ti-sobre"><img class="foto" src="${Tema.img('img/iconos/sobre.webp')}" alt=""><b>${Tema.t('sobreTienda', 'Sobre de 3 cromos')}</b><small>${p.monedas < 120 ? `💰 120 · te faltan ${120 - p.monedas}` : '💰 120'}</small></button></div>` +
       secs.slice(2).map(([t, n]) => `<h3>${n}</h3><div class="tienda">${fila(t)}</div>`).join('');
-    $('#ti-sobre').onclick = () => { if (p.monedas < 120) return; p.monedas -= 120; p.sobres = (+p.sobres || 0) + 1; Datos.guardar(); this.ver_tienda(); this.abrirSobre(); };
+    $('#ti-sobre').onclick = () => {
+      const yo = this.perfil; if (document.getElementById('apertura')) return;
+      if (yo.monedas < 120) { this.modal(`<h2>Te faltan ${120 - yo.monedas} monedas</h2><p>Gánalas en las misiones, en el arcade o con el reto del día, y vuelve a por tu sobre.</p><div class="botones centro"><button class="prim" data-enter onclick="App.cerrarModal()">Vale</button></div>`); return; }
+      yo.monedas -= 120; yo.sobres = (+yo.sobres || 0) + 1; Datos.guardar(); this.ver_tienda(); this.abrirSobre();
+    };
     document.querySelectorAll('#p-tienda .articulo[data-t]').forEach((b) => (b.onclick = () => {
       const tipo = b.dataset.t; const x = TIENDA[tipo].find((y) => y.id === b.dataset.id); const cl = tipo + ':' + x.id;
       if (x.precio && !p.compras.includes(cl)) { if (p.monedas < x.precio) return; p.monedas -= x.precio; p.compras.push(cl); Sonido.premio(); this.confeti(20); }
@@ -545,12 +566,63 @@ const App = {
   },
   ver_diploma() {
     const p = this.perfil; if (!p.diploma) return this.ir('menu');
+    const musica = Tema.id === 'musica';
     const f = esc(String(p.diploma.fecha).split('-').reverse().join('/'));
-    $('#diploma').innerHTML = `<div class="orla"><div class="sello">${Tema.t('sello', '⚽')}</div><small>${Tema.t('diplomaCurso', 'TECLAGOL · CURSO DE MECANOGRAFÍA')}</small><h1>Diploma</h1><p>Se concede a</p><h2>${esc(p.nombre)}</h2>
-      <p>${Tema.t('diplomaTexto', 'por completar la temporada y escribir al tacto, con los diez dedos y sin mirar el teclado.')}</p>
-      <div class="cifras"><div class="cifra"><b>${+p.diploma.ppm || 0}</b><small>pulsaciones por minuto</small></div><div class="cifra"><b>${+p.diploma.prec || 0}%</b><small>de acierto</small></div></div>
-      <div class="pie"><span>${f}</span><span class="firma">${Tema.t('firma', 'Míster Rayo')}<small>${Tema.t('firmaCargo', 'Entrenador')}</small></span></div></div>`;
-    this.confeti(60);
+    const ppm = +p.diploma.ppm || 0; const prec = +p.diploma.prec || 0;
+    const estrellas = Object.values(p.misiones || {}).reduce((a, n) => a + (+n || 0), 0);
+    const cromos = Object.keys(p.cromos || {}).filter((k) => CROMOS.some((c) => c.id === k)).length;
+    // Rango según la velocidad del examen final
+    const rangos = musica ? ['Nuevo talento', 'Artista revelación', 'Estrella del escenario', 'Leyenda del pop'] : ['Promesa del teclado', 'Titular indiscutible', 'Crack del teclado', 'Leyenda del teclado'];
+    const rango = rangos[ppm >= 160 ? 3 : ppm >= 110 ? 2 : ppm >= 70 ? 1 : 0];
+    const num = 'Nº ' + String(p.id || '').replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase().padStart(6, '0');
+    // Sello: medalla dentada de oro dentro de una corona de laurel, con cintas
+    const hojas = (lado) => Array.from({ length: 9 }, (_, i) => {
+      const g = 105 + i * 17; const a = g * Math.PI / 180; const x = 100 + Math.cos(a) * 72; const y = 100 + Math.sin(a) * 72;
+      const xx = lado > 0 ? 200 - x : x; const r = lado > 0 ? -g : g;
+      return `<ellipse cx="${xx.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="15" transform="rotate(${r} ${xx.toFixed(1)} ${y.toFixed(1)})"/>`;
+    }).join('');
+    const dientes = Array.from({ length: 48 }, (_, i) => { const r = i % 2 ? 50 : 56; const a = i * Math.PI / 24; return `${(100 + Math.cos(a) * r).toFixed(1)},${(100 + Math.sin(a) * r).toFixed(1)}`; }).join(' ');
+    const sello = `<svg class="dip-sello" viewBox="0 0 200 230" aria-hidden="true">
+      <defs><linearGradient id="dip-oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6510"/><stop offset=".3" stop-color="#f8e38c"/><stop offset=".55" stop-color="#c99a1e"/><stop offset=".8" stop-color="#fff2b0"/><stop offset="1" stop-color="#94700f"/></linearGradient></defs>
+      <path class="cinta" d="M70 140 L48 222 L68 208 L82 226 L96 150Z"/><path class="cinta" d="M130 140 L152 222 L132 208 L118 226 L104 150Z"/>
+      <g class="laurel">${hojas(-1)}${hojas(1)}</g>
+      <polygon points="${dientes}" fill="url(#dip-oro)" stroke="#7a5a0c" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="42" fill="none" stroke="#7a5a0c" stroke-width="2" stroke-dasharray="2 4"/>
+      <circle cx="100" cy="100" r="36" class="centro"/>
+      <text x="100" y="114" text-anchor="middle" font-size="38">${Tema.t('sello', '⚽')}</text></svg>`;
+    const esquina = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M6 94 V30 Q6 6 30 6 H94" /><path d="M16 94 V36 Q16 16 36 16 H94"/><circle cx="30" cy="30" r="7"/><path d="M30 46 Q46 46 46 30 M38 62 Q62 62 62 38"/></svg>';
+    const cifra = (v, suf, txt, ic) => `<div class="dip-cifra"><i>${ic}</i><b data-hasta="${v}" data-suf="${suf}">0${suf}</b><small>${txt}</small></div>`;
+    $('#diploma').innerHTML = `<div class="dip-escena"><div class="dip-rayos" aria-hidden="true"></div>
+      <article class="dip">
+        <div class="dip-fondo" aria-hidden="true"></div>${[0, 1, 2, 3].map((i) => `<span class="dip-esquina e${i}">${esquina}</span>`).join('')}
+        <header><small class="dip-curso">${Tema.t('diplomaCurso', 'TECLAGOL · CURSO DE MECANOGRAFÍA')}</small>
+          <h1 class="dip-titulo">Diploma</h1>
+          <div class="dip-sub">${Tema.t('diplomaSub', 'Temporada completada · escritura al tacto')}</div></header>
+        <p class="dip-concede">Se concede a</p>
+        <h2 class="dip-nombre">${[...p.nombre].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('')}</h2>
+        <div class="dip-rango"><span>★ ${esc(rango)} ★</span></div>
+        <p class="dip-texto">${Tema.t('diplomaTexto', 'por completar la temporada y escribir al tacto, con los diez dedos y sin mirar el teclado.')}</p>
+        <div class="dip-cifras">${cifra(ppm, '', 'pulsaciones por minuto', '⚡')}${cifra(prec, '%', 'de acierto', '🎯')}${cifra(estrellas, '', 'estrellas ganadas', '⭐')}${cifra(cromos, '', musica ? 'fotocartas' : 'cromos del álbum', '🎴')}</div>
+        <footer class="dip-pie">
+          <div class="dip-fecha"><b>${f}</b><small>${num}</small></div>
+          ${sello}
+          <div class="dip-firma"><img src="${Tema.img('img/mister.webp')}" alt="">
+            <svg viewBox="0 0 160 50" aria-hidden="true"><path d="M6 36 C 20 6, 30 6, 30 30 S 44 44, 52 22 S 66 8, 70 30 C 74 44, 86 20, 96 26 S 120 40, 154 14"/></svg>
+            <b>${Tema.t('firma', 'Míster Rayo')}</b><small>${Tema.t('firmaCargo', 'Entrenador')}</small></div>
+        </footer>
+      </article></div>`;
+    // Al entrar: el nombre se escribe letra a letra, las cifras suben y el sello cae con fanfarria
+    const fuera = () => this.pantalla !== 'diploma';
+    this.confeti(50); Sonido.tono(523, 0.2, 'triangle', 0.06); Sonido.tono(659, 0.2, 'triangle', 0.06, 0.15); Sonido.tono(784, 0.35, 'triangle', 0.07, 0.3);
+    [...p.nombre].forEach((c, i) => setTimeout(() => { if (!fuera()) Sonido.tecla(i + 1); }, 700 + i * 90));
+    const t0 = performance.now() + 1100;
+    const subir = (t) => {
+      if (fuera()) return; const k = Math.max(0, Math.min(1, (t - t0) / 1400)); const e = 1 - Math.pow(1 - k, 3);
+      document.querySelectorAll('.dip-cifra b').forEach((b) => (b.textContent = Math.round(+b.dataset.hasta * e) + b.dataset.suf));
+      if (k < 1) requestAnimationFrame(subir);
+    };
+    requestAnimationFrame(subir);
+    setTimeout(() => { if (fuera()) return; Sonido.tono(90, 0.25, 'sine', 0.12); Sonido.premio(); this.confeti(90); }, 2300);
   },
 
   // ---------- Ajustes ----------
