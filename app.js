@@ -40,7 +40,7 @@ const App = {
     Nube.bajar().then((ok) => { if (ok && (this.pantalla === 'menu' || this.pantalla === 'perfiles')) { this.perfil = Datos.perfil(); this.ir(this.pantalla); } });
   },
   ir(nombre) {
-    Teclear.parar(); Penaltis.parar(); Portero.parar(); Academia.parar(); Sonido.callar();
+    Teclear.parar(); Penaltis.parar(); Portero.parar(); Academia.parar(); Arcade.parar(); Sonido.callar();
     if (nombre !== 'resultado' && nombre !== 'diploma') $('#confeti').innerHTML = '';
     const v = $('#v-video'); if (nombre !== 'video') { v.pause(); }
     if (nombre !== 'perfiles' && nombre !== 'nuevo' && !this.perfil) nombre = 'perfiles';
@@ -167,6 +167,14 @@ const App = {
       <div class="nodos">${LECCIONES.map((l, i) => { const e = p.academia[l.id] || 0; const abierta = Academia.abierta(p, i);
         return `<button class="nodo${abierta ? '' : ' bloq'}${e ? ' hecha' : ''}${sigEsc === l && !contarMisiones(p) ? ' sigue' : ''}" ${abierta ? `data-l="${i}"` : 'disabled'}>
           <i>${abierta ? l.icono : '🔒'}</i><b>${l.nombre}</b><span>${'⭐'.repeat(e)}<s>${'⭐'.repeat(3 - e)}</s></span></button>`; }).join('')}</div></article>`;
+    const abierta = Arcade.abierta(p);
+    $('#arcade').innerHTML = Object.entries(Arcade.JUEGOS).map(([id, j]) => {
+      const rec = Arcade.record(p, id); const med = Arcade.medalla(id, rec);
+      return `<button class="carta-arcade" style="--foto:url('img/fondos/${j.fondo}.webp')" ${abierta ? `data-arcade="${id}"` : 'disabled'}>
+        <span class="ic">${abierta ? j.ic : '🔒'}</span><b>${j.n}</b><small>${abierta ? j.d : 'Se abre al superar tu primera misión de la temporada'}</small>
+        <span class="rec">${rec ? `${Arcade.icMedalla(med)} Récord ${rec.toLocaleString('es')}` : abierta ? '¡Estrena el marcador!' : ''}</span></button>`;
+    }).join('');
+    $('#arcade').querySelectorAll('[data-arcade]').forEach((b) => (b.onclick = () => Arcade.empezar(b.dataset.arcade)));
     $('#escuela').querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => this.leccion(+b.dataset.l)));
     $('#escuela').querySelectorAll('[data-charla]').forEach((b) => (b.onclick = () => this.video('escuela', () => this.ir('menu'))));
     const act = moduloActual(p);
@@ -250,6 +258,7 @@ const App = {
     if (r.tipo === 'partido') e = r.goles > r.contra ? (r.prec >= 93 - u ? 3 : 2) : r.goles === r.contra ? 1 : 0;
     if (r.tipo === 'penaltis') e = r.goles >= 6 ? 3 : r.goles >= 5 ? 2 : r.goles >= 3 ? 1 : 0;
     if (r.tipo === 'escuela') e = r.estrellas;
+    if (r.tipo === 'arcade') e = Arcade.medalla(r.juego, r.puntos);
     if (r.tipo === 'portero') { const t = u ? [8, 15, 24] : [12, 22, 32]; e = r.paradas >= t[2] ? 3 : r.paradas >= t[1] ? 2 : r.paradas >= t[0] ? 1 : 0; }
 
     const catAntes = categoria(p).nivel; const modAntes = moduloActual(p); const premios = [];
@@ -269,6 +278,12 @@ const App = {
       p.academia = p.academia || {}; primera = !(p.academia[r.id] > 0);
       if (e > (p.academia[r.id] || 0)) p.academia[r.id] = e;
       if (primera) monedas += 15;
+    } else if (r.tipo === 'arcade') {
+      // Récord y monedas de la zona arcade, con tope diario para que no sustituya a la temporada
+      p.arcade = p.arcade || {}; r.recordNuevo = r.puntos > (+p.arcade[r.juego] || 0);
+      if (r.recordNuevo) p.arcade[r.juego] = r.puntos;
+      const ah = p.arcadeHoy && p.arcadeHoy.dia === hoy() ? p.arcadeHoy : (p.arcadeHoy = { dia: hoy(), m: 0 });
+      monedas = Math.max(0, Math.min([0, 10, 20, 35][e] + (r.recordNuevo && r.recordAntes > 0 ? 15 : 0), 120 - ah.m)); ah.m += monedas;
     } else if (e > 0) monedas = Math.ceil(monedas / 2);
     if (e > 0 || !a) {
       if (p.ultimoDia !== hoy()) { p.racha = p.ultimoDia === ayer() ? p.racha + 1 : 1; p.ultimoDia = hoy(); if (p.racha > 1) premios.push(`🔥 ${p.racha} días seguidos`); }
@@ -298,9 +313,12 @@ const App = {
     Datos.guardar();
 
     // Pantalla
-    const titulos = { 0: r.tipo === 'partido' ? 'Hoy ganó el rival' : 'Casi, casi…', 1: '¡Superada!', 2: '¡Muy bien jugado!', 3: '¡Partidazo!' };
+    const titulos = r.tipo === 'arcade'
+      ? { 0: '¡Buen intento!', 1: '¡Medalla de bronce!', 2: '¡Medalla de plata!', 3: '¡Medalla de oro!' }
+      : { 0: r.tipo === 'partido' ? 'Hoy ganó el rival' : 'Casi, casi…', 1: '¡Superada!', 2: '¡Muy bien jugado!', 3: '¡Partidazo!' };
     let cifras = '';
-    if (r.tipo === 'escuela') cifras = `<div class="cifra"><b>${r.pasos}</b><small>pasos superados</small></div><div class="cifra"><b>${r.fallos}</b><small>teclas equivocadas</small></div><div class="cifra"><b>${Academia.hechas(p)}/${LECCIONES.length}</b><small>lecciones</small></div>`;
+    if (r.tipo === 'arcade') cifras = `<div class="cifra"><b>${r.puntos.toLocaleString('es')}</b><small>puntos</small></div><div class="cifra"><b>${(+p.arcade[r.juego]).toLocaleString('es')}</b><small>tu récord</small></div><div class="cifra"><b>${r.aciertos}</b><small>${{ regate: 'regates', escuadras: 'dianas', minuto: 'palabras' }[r.juego]}</small></div><div class="cifra"><b>x${r.mult}</b><small>mejor multiplicador</small></div>`;
+    else if (r.tipo === 'escuela') cifras = `<div class="cifra"><b>${r.pasos}</b><small>pasos superados</small></div><div class="cifra"><b>${r.fallos}</b><small>teclas equivocadas</small></div><div class="cifra"><b>${Academia.hechas(p)}/${LECCIONES.length}</b><small>lecciones</small></div>`;
     else if (r.tipo === 'penaltis') cifras = `<div class="cifra"><b>${r.goles}/${r.tiros}</b><small>goles</small></div><div class="cifra"><b>${r.prec}%</b><small>acierto</small></div>`;
     else if (r.tipo === 'portero') cifras = `<div class="cifra"><b>${r.paradas}</b><small>paradas</small></div><div class="cifra"><b>${r.errores}</b><small>teclas falladas</small></div>`;
     else cifras = (r.tipo === 'partido' ? `<div class="cifra"><b>${r.goles} – ${r.contra}</b><small>resultado</small></div>` : '') +
@@ -311,7 +329,12 @@ const App = {
     const frase = e === 0 ? this.mister(r.tipo === 'partido' ? 'derrota' : 'animo') : e === 3 && r.errores === 0 ? this.mister('perfecto') : this.mister('bien');
     const sig = siguienteMision(p);
     const final = modDespues > modAntes && modDespues >= MODULOS.length;
-    $('#resultado').innerHTML = `<h2>${titulos[e]}</h2>${this.estrellas(e)}
+    const t = r.tipo === 'arcade' ? Arcade.medallas(r.juego) : null;
+    const cabeza = r.tipo === 'arcade'
+      ? `${r.recordNuevo ? `<div class="sello-record">${r.recordAntes ? '¡NUEVO RÉCORD!' : '¡Primer récord!'}</div>` : ''}<h2>${titulos[e]}</h2>
+         <div class="medalla-grande">${e ? Arcade.icMedalla(e) : '⚽'}</div><p class="ayuda">${e < 3 ? `${['Bronce', 'Plata', 'Oro'][e]} a partir de ${t[e].toLocaleString('es')} puntos` : 'Has llegado al oro. ¿Y si superas tu récord?'}</p>`
+      : `<h2>${titulos[e]}</h2>${this.estrellas(e)}`;
+    $('#resultado').innerHTML = `${cabeza}
       <div class="cifras">${cifras}</div>
       <div class="dice-mister"><div class="foto-mister"><img src="img/mister.png" alt="" onerror="this.remove()"></div><p>${frase}${flojas.length ? ` El próximo entreno llevará más <b>${flojas.map(([k]) => esc(k.toUpperCase())).join(', ')}</b>.` : ''}</p></div>
       <div class="premios">${premios.map((x) => `<span class="chip">${x}</span>`).join('')}</div>
@@ -325,8 +348,9 @@ const App = {
         ${final ? '<button class="prim" data-enter id="r-sig">🎉 Celebración</button>' : e > 0 && sig && a ? '<button class="prim" data-enter id="r-sig">Siguiente ▶</button>' : `<button class="prim" data-enter id="r-otra">${a ? 'Revancha ▶' : 'Otro entreno ▶'}</button>`}
       </div><p class="atajo">Pulsa Intro para continuar</p>`;
     setTimeout(() => document.querySelectorAll('#resultado .estrellas span.on').forEach((s, i) => { s.style.transitionDelay = i * 0.25 + 's'; s.classList.add('ya'); }), 60);
-    if (e > 0) { this.confeti(e * 25); if (cromo || nuevos.length) setTimeout(() => Sonido.premio(), 700); }
-    const repetir = () => (r.tipo === 'escuela' ? this.leccion(r.indice) : a ? this.empezar(a.m, a.i) : this.libre());
+    if (e > 0) { this.confeti(r.tipo === 'arcade' ? e * 15 : e * 25); if (cromo || nuevos.length) setTimeout(() => Sonido.premio(), 700); }
+    const repetir = () => (r.tipo === 'escuela' ? this.leccion(r.indice) : r.tipo === 'arcade' ? Arcade.empezar(r.juego) : a ? this.empezar(a.m, a.i) : this.libre());
+    if (r.tipo === 'arcade') { $('#r-otra').textContent = '¡Otra partida! ▶'; if (r.recordNuevo && r.recordAntes) setTimeout(() => { Sonido.premio(); this.confeti(60); }, 400); }
     if (r.tipo === 'escuela') {
       const otra = r.indice + 1 < LECCIONES.length; const b = $('#r-otra');
       b.textContent = otra ? 'Siguiente lección ▶' : 'Al vestuario ▶'; b.onclick = () => (otra ? this.leccion(r.indice + 1) : this.ir('menu'));

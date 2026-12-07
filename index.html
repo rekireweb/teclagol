@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=7">
+<link rel="stylesheet" href="estilos.css?v=8">
 </head>
 <body data-estadio="cesped">
 <main id="app">
@@ -55,6 +55,8 @@
       <button data-ir="progreso"><i>📈</i>Progreso</button>
       <button data-ir="ajustes"><i>⚙️</i>Ajustes</button>
     </nav>
+    <h2 class="rotulo">Zona arcade <small class="sub">récords, medallas y combos</small></h2>
+    <div id="arcade" class="arcade"></div>
     <h2 class="rotulo">Escuela de teclado</h2>
     <div id="escuela" class="temporada"></div>
     <h2 class="rotulo">La temporada</h2>
@@ -123,6 +125,16 @@
     <p class="aviso-movil">Toca el campo para sacar el teclado.</p>
   </section>
 
+  <section id="p-arcade" class="pantalla juego">
+    <div class="barra-juego">
+      <button class="sec mini" data-salir title="Salir (Esc)">✕</button>
+      <div id="ar-titulo" class="titulo-juego"></div>
+      <div class="hud"><span id="ar-vidas" class="vidas"></span><span id="ar-mult" class="mult n1">x1</span><b id="ar-puntos">0</b></div>
+    </div>
+    <div id="ar-zona" class="zona-arcade"></div>
+    <p class="aviso-movil">Toca el campo para sacar el teclado.</p>
+  </section>
+
   <section id="p-resultado" class="pantalla"><div id="resultado" class="tarjeta resultado"></div></section>
 
   <section id="p-album" class="pantalla">
@@ -188,12 +200,13 @@
 <input id="captura" class="captura" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-hidden="true">
 <div id="modal" class="modal" hidden></div>
 <div id="confeti" class="confeti"></div>
-<script src="palabras.js?v=7"></script>
-<script src="datos.js?v=7"></script>
-<script src="motor.js?v=7"></script>
-<script src="nube.js?v=7"></script>
-<script src="juegos.js?v=7"></script>
-<script src="academia.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="palabras.js?v=8"></script>
+<script src="datos.js?v=8"></script>
+<script src="motor.js?v=8"></script>
+<script src="nube.js?v=8"></script>
+<script src="juegos.js?v=8"></script>
+<script src="academia.js?v=8"></script>
+<script src="arcade.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

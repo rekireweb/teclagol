@@ -39,7 +39,7 @@ Sin PHP el juego funciona igual, solo en local. Para probarlo en tu equipo: `pyt
 - Ilustraciones, vídeos y voces (`arte/`, `img/`, `video/`, `voz/`): **CC BY 4.0** (`LICENSE-MEDIA.md`), citando
   «Teclagol, de Rekire (https://rekire.com)».
 - Si lo publicas, agradecemos que mantengas la línea «Hecho por rekire.com» de la pantalla de jugadores.
-- Las voces están generadas con ElevenLabs, las ilustraciones con Gemini y los vídeos con Remotion.
+- Las voces están generadas con ElevenLabs, las ilustraciones y las fotos de fondo (`img/fondos/`) con Gemini y los vídeos con Remotion.
 
 Las carpetas `herramientas/` y `video-fuente/` son los guiones con los que se prueba, se publica y se generan los
 vídeos en el entorno de Rekire: usan rutas (`C:/IAS/...`), un alias de SSH y claves que no están en este
@@ -52,13 +52,14 @@ repositorio. Sirven de referencia; para usar el curso no hacen falta.
 | `datos.js` | teclado y dedos, las 10 competiciones (`MODULOS`), misiones, frases, cromos, trofeos, tienda, modos |
 | `motor.js` | guardado, estadística por tecla y **generador adaptativo** de ejercicios |
 | `juegos.js` | sonido, entrada de teclado, teclado/manos en pantalla y los juegos: teclear (entreno, partido, examen), penaltis, portero |
+| `arcade.js` | **Zona arcade**: Regate infinito, A la escuadra y Minuto 90, con récord, medallas y multiplicador de combo |
 | `academia.js` | **Escuela de teclado**: 10 lecciones de teclas que no son letras (`LECCIONES`), teclado completo en pantalla y mini editor con cursor |
 | `app.js` | pantallas, vídeos, estrellas, premios, álbum, vitrina, tienda, progreso, diploma |
 | `palabras.js` | ~600 palabras frecuentes; el generador solo usa las que se pueden teclear con lo ya aprendido |
-| `video/`, `voz/`, `img/` | lo generado: charlas del míster (mp4), sus frases (mp3) y su avatar |
+| `video/`, `voz/`, `img/` | lo generado: charlas del míster (mp4), sus frases (mp3), su avatar y los fondos fotográficos (`img/fondos/`, uno por estadio de la tienda) |
 | `arte/` | ilustraciones fuente (Gemini). No se suben |
 | `video-fuente/` | `charlas.py`: textos de voz, locución ElevenLabs y render con Remotion. No se sube |
-| `herramientas/` | `subir.sh`, `probar.js` (recorrido Playwright), `imagen.py` y `escenas.sh` (Gemini). No se suben |
+| `herramientas/` | `subir.sh`, `probar.js` y `probar-arcade.js` (Playwright), `imagen.py`, `escenas.sh` y `fondos.py` (Gemini). No se suben |
 
 ## Cómo se adapta al alumno
 
@@ -68,6 +69,22 @@ repositorio. Sirven de referencia; para usar el curso no hacen falta.
 - En el partido, el rival corre al 85 % de la velocidad del alumno y afloja un 10 % tras cada derrota.
 - El tiempo de cada penalti y la caída de los balones del portero salen del tiempo medio por tecla.
 - Tres modos (Peque, Normal, Tranquilo): tamaño de letra, tiempos y umbrales de estrellas.
+
+## Zona arcade
+
+Tres juegos cortos para volver cada día, abiertos tras la primera misión de la temporada. Las palabras salen del
+mismo generador adaptativo (`Generador.objetivo`), así que también entrenan las teclas flojas, y el tiempo de cada
+objetivo se calcula con la velocidad real por tecla del jugador (`mediaTiempo`) y el modo (peque, normal, tranquilo).
+
+- **Regate infinito**: defensas que bajan por tres carriles; teclear su palabra los regatea. Tres vidas, cada 10
+  regates un gol (+500) y sube la velocidad.
+- **A la escuadra**: 60 s de dianas dentro de la portería; las de las esquinas valen el doble y las doradas dan +5 s.
+- **Minuto 90**: una palabra tras otra; cada una suma segundos (cada vez menos) hasta el pitido final.
+
+Comunes: con varios objetivos en pantalla, la primera letra fija el más urgente que empiece por ella; el combo da
+multiplicador x2 (5), x3 (12) y x4 «fiebre» (25); récord por juego (`p.arcade`), medallas de bronce, plata y oro
+(umbral dividido por el factor de tiempo del modo) y monedas con tope de 120 al día (`p.arcadeHoy`) para que no
+sustituya a la temporada. Cuatro trofeos propios. Prueba: `node herramientas/probar-arcade.js <url> <ancho> <alto>`.
 
 ## Escuela de teclado
 

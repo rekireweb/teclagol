@@ -115,6 +115,10 @@ const TROFEOS = [
   { id: 'escuela1', ic: '🎓', n: 'Primer día de escuela', d: 'Completa una lección de la Escuela de teclado', si: (p) => Object.keys(p.academia || {}).length >= 1 },
   { id: 'escuela5', ic: '⌨️', n: 'Aprendiz de teclado', d: 'Completa 5 lecciones de la Escuela', si: (p) => Object.keys(p.academia || {}).length >= 5 },
   { id: 'escuela10', ic: '🧙', n: 'Maestro del teclado', d: 'Completa toda la Escuela de teclado', si: (p) => Object.keys(p.academia || {}).length >= 10 },
+  { id: 'arcade1', ic: '🕹️', n: 'Jugón', d: 'Gana una medalla en la zona arcade', si: (p, r) => r && r.tipo === 'arcade' && r.estrellas >= 1 },
+  { id: 'fiebre', ic: '🔥', n: 'Fiebre', d: 'Llega al multiplicador x4 en la zona arcade', si: (p, r) => r && r.tipo === 'arcade' && r.mult >= 4 },
+  { id: 'regate30', ic: '🌀', n: 'Regateador', d: 'Encadena 30 regates en una carrera', si: (p, r) => r && r.juego === 'regate' && r.aciertos >= 30 },
+  { id: 'oros', ic: '🥇', n: 'Triple oro', d: 'Consigue el oro en los tres juegos arcade', si: (p) => Object.keys(Arcade.JUEGOS).every((id) => Arcade.medalla(id, Arcade.record(p, id)) >= 3) },
   { id: 'diploma', ic: '📜', n: 'Diploma', d: 'Supera la prueba final', si: (p) => !!p.diploma },
 ];
 

@@ -151,6 +151,14 @@ function limpiar_perfil(array $p): array
             $academia[(string) $k] = $ent($v, 0, 3);
         }
     }
+    $arcade = [];
+    foreach (array_slice($mapa($p['arcade'] ?? null), 0, 10, true) as $k => $v) {
+        if (preg_match('/^[a-z0-9]{1,12}$/', (string) $k)) {
+            $arcade[(string) $k] = $ent($v, 0, 10000000);
+        }
+    }
+    $ah = $p['arcadeHoy'] ?? null;
+    $arcadeHoy = is_array($ah) ? ['dia' => $fecha($ah['dia'] ?? ''), 'm' => $ent($ah['m'] ?? 0, 0, 1000)] : null;
     $historial = [];
     foreach (array_slice(array_values($mapa($p['historial'] ?? null)), -30) as $h) {
         if (is_array($h)) {
@@ -185,7 +193,7 @@ function limpiar_perfil(array $p): array
         'academia' => (object) $academia, 'trofeos' => (object) $trofeos, 'dias' => (object) $dias, 'historial' => $historial,
         'compras' => $lista($p['compras'] ?? null, '/^[a-z]{1,12}:[a-z0-9]{1,20}$/', 60),
         'vistos' => $lista($p['vistos'] ?? null, '/^[a-z0-9]{1,12}$/', 30),
-        'diaria' => $diaria, 'diploma' => $diploma,
+        'diaria' => $diaria, 'diploma' => $diploma, 'arcade' => (object) $arcade, 'arcadeHoy' => $arcadeHoy,
     ];
 }
 
