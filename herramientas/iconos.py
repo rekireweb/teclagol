@@ -52,6 +52,18 @@ for id_, d in {
     "noche": "matte black with one wide yellow diagonal sash from right shoulder to left hip",
     "aros": "horizontal green and white hoops, green sleeves",
     "oro": "luxurious metallic gold fabric with black trim, special limited edition shine",
+    # Inspiradas en los colores de equipos de la liga española: diseño original, sin escudo, nombre ni patrocinador
+    "blancoro": "pure white with thin elegant gold trim on collar and sleeve cuffs, original generic design",
+    "blancaroja": "white with a red collar and red sleeve cuffs and a thin red stripe down each side, original generic design",
+    "naranja": "white with black collar and a thin orange and black band across the chest, original generic design",
+    "verdirayas": "vertical green and white stripes of equal width, green collar, original generic design",
+    "txuri": "wide vertical royal blue and white stripes, blue collar, original generic design",
+    "celeste": "solid sky blue with thin white trim, original generic design",
+    "rojamarino": "solid deep red with navy blue collar and navy sleeve cuffs, original generic design",
+    "marino": "solid dark navy blue with thin light blue trim, original generic design",
+    "rojinegra": "deep red top half fading into black lower half with a thin black collar, original generic design",
+    "violeta": "vertical violet purple and white stripes, purple collar, original generic design",
+    "bandaverde": "white with one wide horizontal green band across the chest, green collar, original generic design",
 }.items():
     encargo("tienda", f"camiseta-{id_}", IMG / "tienda" / f"camiseta-{id_}.webp", "1:1", CAMISETA + d + ".")
 

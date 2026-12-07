@@ -64,7 +64,7 @@ const App = {
   camiseta(idCam, dorsal) {
     // Foto de la camiseta (img/tienda) con el dorsal encima; tinta oscura en las camisetas claras
     const c = TIENDA.camiseta.find((x) => x.id === idCam) || TIENDA.camiseta[0];
-    const tinta = ['blanquiazul', 'franja', 'amarilla', 'oro'].includes(c.id) ? '#14213d' : '#fff';
+    const tinta = ['blanquiazul', 'franja', 'amarilla', 'oro', 'blancoro', 'blancaroja', 'naranja', 'celeste', 'bandaverde'].includes(c.id) ? '#14213d' : '#fff';
     return `<span class="camiseta foto" style="--img:url('img/tienda/camiseta-${c.id}.webp');--tinta:${tinta}" aria-hidden="true">${dorsal !== '' && dorsal != null ? `<b>${esc(dorsal)}</b>` : ''}</span>`;
   },
   estrellas(n) { return `<div class="estrellas">${[1, 2, 3].map((i) => `<span class="${i <= n ? 'on' : ''}">⭐</span>`).join('')}</div>`; },
@@ -393,21 +393,81 @@ const App = {
     const grupo = CROMOS.filter((c) => this.rareza(c) === rz); const faltan = grupo.filter((c) => !this.perfil.cromos[c.id]);
     return faltan.length && Math.random() < 0.7 ? elegir(faltan) : elegir(grupo);
   },
+  // ---------- Reto para abrir un sobre: un minijuego de escritura según el nivel del jugador ----------
+  retoSobre() {
+    const p = this.perfil; const n = Math.min(moduloActual(p), 9); const per = permitidasHasta(n); const ac = p.academia || {};
+    const corto = p.modo !== 'normal'; const mod = MODULOS[Math.min(n, 6)];
+    const palabras = (k) => { const ws = []; for (let i = 0; i < k; i++) ws.push(Generador.objetivo(p, mod, true)); return ws; };
+    const tipos = ['rasga', 'reloj'];
+    if (ac.numeros) tipos.push('codigo');
+    if (n >= 7 && frasesPosibles(per).length) tipos.push('grito', 'grito');
+    const tipo = elegir(tipos);
+    if (tipo === 'grito') {
+      const fr = frasesPosibles(per).filter((f) => f.length <= (corto ? 32 : 46)); const f = fr.length ? elegir(fr) : elegir(frasesPosibles(per));
+      return { tipo, titulo: 'El grito de la grada', texto: f, ayuda: 'Escribe la frase que canta la grada para abrir el sobre', premio: 'Sin fallos: una carta mejorada' };
+    }
+    if (tipo === 'codigo') {
+      const w = palabras(1)[0]; const num = String(10 + azar(89)); const cod = (per.shift ? w.toUpperCase() : w) + '-' + num;
+      return { tipo, titulo: 'Sobre con candado', texto: cod, ayuda: 'Teclea el código del candado: letras, guion y números', premio: 'Sin fallos: una carta mejorada' };
+    }
+    let ws = palabras(corto ? 3 : 4);
+    if (ws.every((w) => w.length === 1)) ws = [0, 1, 2].map(() => palabras(3).join(''));
+    const texto = ws.join(' ');
+    if (tipo === 'reloj') {
+      const ms = ([...texto].length * limitar(mediaTiempo(p), 250, 1400) * 2.2 + 2500) * this.modo().tiempo;
+      return { tipo, titulo: 'Contrarreloj del utillero', texto, ms, ayuda: 'Escríbelo antes de que se acabe el tiempo', premio: 'A tiempo y sin fallos: una carta mejorada' };
+    }
+    return { tipo, titulo: 'Rasga el sobre', texto, ayuda: 'Cada letra bien escrita rasga un poco más el sobre', premio: 'Sin fallos: una carta mejorada' };
+  },
   abrirSobre() {
     const p = this.perfil; if (!(+p.sobres > 0)) return;
+    const r = this.retoSobre(); const chars = [...r.texto]; let pos = 0; let fallos = 0; let t0 = 0; let reloj = 0; let tarde = false;
+    const ap = document.createElement('div'); ap.className = 'apertura'; ap.id = 'apertura';
+    ap.innerHTML = `<div class="rayos"></div><h2>${esc(r.titulo)}</h2><div class="sobre-reto"><img class="sobre" src="img/iconos/sobre.webp" alt=""><i class="rasgo" id="rt-rasgo"></i></div>
+      <div class="reto"><div class="reto-texto" id="rt-texto"></div>${r.ms ? '<div class="reto-reloj"><i id="rt-reloj"></i></div>' : ''}
+      <p class="nota" id="rt-nota">${esc(r.ayuda)}</p><small class="reto-premio">⭐ ${esc(r.premio)}</small></div>
+      <div class="botones centro" style="position:relative"><button class="sec mini" id="ap-luego">Abrir más tarde</button></div>`;
+    document.body.appendChild(ap); Sonido.tono(300, 0.3, 'sine', 0.05);
+    const pintar = () => {
+      $('#rt-texto').innerHTML = chars.map((c, i) => `<span class="${i < pos ? 'hecho' : i === pos ? 'actual' : ''}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
+      $('#rt-rasgo').style.width = (pos / chars.length) * 100 + '%';
+    };
+    pintar();
+    $('#ap-luego').onclick = () => { clearInterval(reloj); Entrada.parar(); ap.remove(); };
+    Entrada.activar((c) => {
+      if (!t0) {
+        t0 = performance.now();
+        if (r.ms) reloj = setInterval(() => {
+          const q = 1 - (performance.now() - t0) / r.ms; const b = $('#rt-reloj'); if (!b) return clearInterval(reloj);
+          b.style.width = Math.max(0, q) * 100 + '%';
+          if (q <= 0 && !tarde) { tarde = true; clearInterval(reloj); $('#rt-nota').textContent = 'Se acabó el tiempo: termina igualmente para abrirlo'; Sonido.fallo(); }
+        }, 60);
+      }
+      const esperado = chars[pos];
+      if (c !== esperado) {
+        fallos++; registrar(p, esperado, false, 0); Sonido.error();
+        const t = $('#rt-texto'); t.classList.remove('temblor'); void t.offsetWidth; t.classList.add('temblor'); return;
+      }
+      registrar(p, esperado, true, 0); pos++; Sonido.tecla(pos); pintar();
+      const sb = ap.querySelector('.sobre'); sb.classList.remove('tira'); void sb.offsetWidth; sb.classList.add('tira');
+      if (pos < chars.length) return;
+      clearInterval(reloj); Entrada.parar(); ap.querySelector('.reto').remove(); $('#ap-luego').parentNode.remove();
+      revelar(fallos === 0 && !tarde);
+    });
+
+    const revelar = (perfecto) => {
     p.sobres--; const cartas = [this.sacarCarta(), this.sacarCarta(), this.sacarCarta()];
     const orden = { comun: 0, rara: 1, epica: 2, leyenda: 3 }; cartas.sort((a, b) => orden[this.rareza(a)] - orden[this.rareza(b)]);
+    if (perfecto) { let mejor; do { mejor = this.sacarCarta(); } while (orden[this.rareza(mejor)] < Math.max(1, orden[this.rareza(cartas[0])] + 1) && Math.random() < 0.97); cartas[0] = mejor; cartas.sort((a, b) => orden[this.rareza(a)] - orden[this.rareza(b)]); }
     let repes = 0; const nuevas = cartas.map((c) => { const nueva = !p.cromos[c.id]; if (nueva) p.cromos[c.id] = 1; else repes++; return nueva; });
     p.monedas += repes * 15; Datos.guardar();
-    const ap = document.createElement('div'); ap.className = 'apertura'; ap.id = 'apertura';
-    ap.innerHTML = `<div class="rayos"></div><h2>Sobre de cromos</h2><img class="sobre" src="img/iconos/sobre.webp" alt="Abrir el sobre" data-enter>
-      <p class="nota">Pulsa el sobre (o Intro) para abrirlo</p>`;
-    document.body.appendChild(ap); Sonido.tono(300, 0.3, 'sine', 0.05);
+    ap.insertAdjacentHTML('beforeend', `<p class="nota" style="position:relative">${perfecto ? '¡Reto perfecto! Una de tus cartas sale mejorada' : '¡Abierto! La próxima vez, sin fallos, sale una carta mejor'}</p>`);
+    if (perfecto) { Sonido.premio(); this.confeti(30); }
     const abrir = () => {
       const s = ap.querySelector('.sobre'); if (!s || s.classList.contains('abre')) return;
       s.classList.add('abre'); Sonido.tono(200, 0.6, 'sawtooth', 0.04); Sonido.tono(400, 0.6, 'sawtooth', 0.03, 0.2);
       setTimeout(() => {
-        s.remove(); ap.querySelector('.nota').textContent = '';
+        s.closest('.sobre-reto').remove(); ap.querySelectorAll('.nota').forEach((x, k) => { if (k) x.remove(); }); ap.querySelector('.nota').textContent = '';
         ap.insertAdjacentHTML('beforeend', `<div class="cartas">${cartas.map((c, i) => `<div class="hueco-carta"><div class="giro ${this.rareza(c)}" id="giro-${i}">${this.cromo(c, true)}<div class="dorso">TG</div></div></div>`).join('')}</div>`);
         cartas.forEach((c, i) => setTimeout(() => {
           const g = $('#giro-' + i); if (!g) return; g.classList.add('vista');
@@ -415,7 +475,7 @@ const App = {
           ap.querySelector('.nota').textContent = `${c.nombre}${nuevas[i] ? ' · ¡nuevo!' : ' · repetido, +15 monedas'}`;
           if (i === cartas.length - 1) setTimeout(() => {
             ap.insertAdjacentHTML('beforeend', `<div class="botones centro" style="position:relative">${+p.sobres > 0 ? `<button class="prim" id="ap-otro">Abrir otro (${+p.sobres})</button>` : ''}<button class="sec" id="ap-album">Ver el álbum</button><button class="sec" id="ap-cerrar">Seguir</button></div>`);
-            const fuera = () => { ap.remove(); document.removeEventListener('keydown', tecla); };
+            const fuera = () => { ap.remove(); };
             $('#ap-cerrar').onclick = () => { fuera(); if (this.pantalla === 'menu' || this.pantalla === 'album') this.ir(this.pantalla); };
             $('#ap-album').onclick = () => { fuera(); this.ir('album'); };
             if ($('#ap-otro')) $('#ap-otro').onclick = () => { fuera(); this.abrirSobre(); };
@@ -423,8 +483,8 @@ const App = {
         }, 500 + i * 900));
       }, 650);
     };
-    const tecla = (e) => { if (e.key === 'Enter' && ap.querySelector('.sobre')) { e.preventDefault(); e.stopPropagation(); abrir(); } };
-    ap.querySelector('.sobre').onclick = abrir; document.addEventListener('keydown', tecla);
+    setTimeout(abrir, 500);
+    };
   },
   ver_trofeos() {
     const p = this.perfil; $('#tr-cuenta').textContent = `${Object.keys(p.trofeos).length} de ${TROFEOS.length}`;

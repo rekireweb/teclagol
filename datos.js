@@ -135,6 +135,18 @@ const TIENDA = {
     { id: 'noche', n: 'Noche', c: ['#212529', '#fcc419'], e: 'franja', precio: 150 },
     { id: 'aros', n: 'Verdiblanca', c: ['#2b8a3e', '#ffffff'], e: 'aros', precio: 150 },
     { id: 'oro', n: 'Edición dorada', c: ['#f5b301', '#212529'], e: 'lisa', precio: 400 },
+    // Colores de la liga española, en diseños propios: sin escudos, nombres de club ni patrocinadores
+    { id: 'blancoro', n: 'Blanca y oro', c: ['#ffffff', '#c9a227'], e: 'lisa', precio: 180 },
+    { id: 'blancaroja', n: 'Blanca con rojo', c: ['#ffffff', '#d62828'], e: 'lisa', precio: 120 },
+    { id: 'naranja', n: 'Blanca, negro y naranja', c: ['#ffffff', '#f77f00'], e: 'lisa', precio: 120 },
+    { id: 'verdirayas', n: 'Verdiblanca a rayas', c: ['#1e8a3e', '#ffffff'], e: 'rayas', precio: 120 },
+    { id: 'txuri', n: 'Azul y blanca a rayas', c: ['#1d4ed8', '#ffffff'], e: 'rayas', precio: 120 },
+    { id: 'celeste', n: 'Celeste', c: ['#7cc4f2', '#ffffff'], e: 'lisa', precio: 100 },
+    { id: 'rojamarino', n: 'Roja y azul marino', c: ['#b91c1c', '#1e3a8a'], e: 'lisa', precio: 100 },
+    { id: 'marino', n: 'Azul marino', c: ['#1e2a5a', '#7cc4f2'], e: 'lisa', precio: 100 },
+    { id: 'rojinegra', n: 'Roja y negra', c: ['#c1121f', '#111111'], e: 'lisa', precio: 140 },
+    { id: 'violeta', n: 'Violeta y blanca', c: ['#6d28d9', '#ffffff'], e: 'rayas', precio: 140 },
+    { id: 'bandaverde', n: 'Blanca con banda verde', c: ['#ffffff', '#15803d'], e: 'lisa', precio: 120 },
   ],
   balon: [
     { id: 'clasico', n: 'Clásico', ic: '⚽', precio: 0 },

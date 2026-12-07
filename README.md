@@ -101,6 +101,18 @@ según domines su tecla, y al dominarla (≥ 90 %) la carta brilla. Rareza por d
 partida (`p.sobreDia`), otro por el reto del día, por cada oro arcade y por las primeras 3 estrellas de una misión;
 también se compran en la tienda por 120 monedas. Las repetidas dan 15 monedas.
 
+**Reto para abrir el sobre** (`retoSobre()` en `app.js`): antes de ver las cartas hay que escribir algo, y el sobre se
+va rasgando con cada letra. Según el nivel toca «Rasga el sobre» (palabras de lo ya aprendido), «Contrarreloj del
+utillero» (con tiempo), «Sobre con candado» (un código con números, si ya pasó la lección de números) o «El grito de
+la grada» (una frase, desde el módulo 7). Sin fallos (y a tiempo, si hay reloj), la carta más floja del sobre sube a
+rara como mínimo. «Abrir más tarde» cancela sin gastar el sobre.
+
+## Equipaciones
+
+Las camisetas de la tienda (`TIENDA.camiseta` en `datos.js`) son fotos generadas con `herramientas/iconos.py`. Hay un
+bloque inspirado en los colores de equipos de la liga española, con diseños propios: **sin escudos, nombres de club ni
+patrocinadores**, y con nombres genéricos («Verdiblanca a rayas», «Roja y negra»…).
+
 ## Escuela de teclado
 
 Para quien empieza a usar un ordenador. Va aparte de la temporada (sección propia en el vestuario) y no bloquea nada.

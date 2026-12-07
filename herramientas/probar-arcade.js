@@ -70,7 +70,16 @@ const errores = [];
   // Sobres: dar dos y abrir uno
   await p.evaluate(() => { App.perfil.sobres = 2; App.ir('menu'); }); await p.waitForTimeout(300); await foto('09-menu-sobres', true);
   await p.evaluate(() => App.abrirSobre()); await p.waitForTimeout(500); await foto('10-sobre');
-  await p.keyboard.press('Enter'); await p.waitForTimeout(4200); await foto('11-sobre-abierto');
+  const reto = await p.evaluate(() => [...document.querySelectorAll('#rt-texto span')].map((x) => x.textContent.replace(/ /g, ' ')).join(''));
+  await p.keyboard.type(reto.slice(0, 3), { delay: 120 }); await foto('10b-sobre-reto');
+  for (const c of reto.slice(3)) await p.keyboard.type(c, { delay: 90 });
+  await p.waitForTimeout(4600); await foto('11-sobre-abierto');
+  // Segundo sobre, con un fallo a propósito
+  await p.evaluate(() => { document.getElementById('apertura').remove(); App.perfil.sobres = 1; App.abrirSobre(); }); await p.waitForTimeout(400);
+  const reto2 = await p.evaluate(() => [...document.querySelectorAll('#rt-texto span')].map((x) => x.textContent.replace(/ /g, ' ')).join(''));
+  await p.keyboard.type('#'); for (const c of reto2) await p.keyboard.type(c, { delay: 60 });
+  await p.waitForTimeout(4600); await foto('11b-sobre-con-fallo');
+  await p.evaluate(() => { const a = document.getElementById('apertura'); if (a) a.remove(); });
   await p.evaluate(() => App.ir('album')); await p.waitForTimeout(300); await foto('12-album', true);
   await p.evaluate(() => { App.perfil.monedas = 900; App.ir('tienda'); }); await p.waitForTimeout(500); await foto('13-tienda', true);
   // Fondos de penaltis y portero con dos estadios
