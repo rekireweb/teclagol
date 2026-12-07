@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teclagol · Curso de mecanografía</title>
-<meta name="description" content="Aprende a escribir con los diez dedos jugando una temporada de fútbol: misiones, penaltis, partidos, cromos y diploma.">
+<meta name="description" content="Aprende a escribir con los diez dedos jugando una temporada de fútbol o una gira mundial de música: misiones, minijuegos, cromos y diploma.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&family=Barlow:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=10">
+<link rel="stylesheet" href="estilos.css?v=11">
 </head>
 <body data-estadio="cesped">
 <main id="app">
@@ -17,7 +17,7 @@
   <section id="p-perfiles" class="pantalla">
     <header class="portada">
       <div class="logo">Tecla<span>gol</span> <i>⚽</i></div>
-      <p>Aprende a escribir con los diez dedos jugando una temporada entera.</p>
+      <p>Aprende a escribir con los diez dedos: elige una temporada de fútbol o una gira mundial de música.</p>
     </header>
     <div id="lista-perfiles" class="perfiles"></div>
     <div id="nube" class="tarjeta nube"></div>
@@ -26,11 +26,13 @@
 
   <section id="p-nuevo" class="pantalla">
     <div class="tarjeta formulario">
-      <h2>Nuevo fichaje</h2>
+      <h2 data-t="nuevoTitulo">Nuevo fichaje</h2>
+      <div class="etiqueta">¿A qué quieres jugar?</div>
+      <div id="n-tema" class="opciones temas"></div>
       <label>¿Cómo te llamas?<input id="n-nombre" maxlength="18" autocomplete="off"></label>
       <div class="dos">
-        <div><div class="etiqueta">Tu camiseta</div><div id="n-camisetas" class="rejilla-mini"></div></div>
-        <div><div class="etiqueta">Tu dorsal</div><div id="n-dorsales" class="rejilla-mini dorsales"></div></div>
+        <div><div class="etiqueta" data-t="tuCamiseta">Tu camiseta</div><div id="n-camisetas" class="rejilla-mini"></div></div>
+        <div id="n-dorsal-caja"><div class="etiqueta">Tu dorsal</div><div id="n-dorsales" class="rejilla-mini dorsales"></div></div>
       </div>
       <div class="etiqueta">¿Cómo quieres jugar?</div>
       <div id="n-modos" class="opciones"></div>
@@ -38,7 +40,7 @@
       <div id="n-inicio" class="opciones"></div>
       <div class="botones">
         <button class="sec" data-ir="perfiles">Volver</button>
-        <button id="n-crear" class="prim">¡Fichar!</button>
+        <button id="n-crear" class="prim" data-t="fichar">¡Fichar!</button>
       </div>
     </div>
   </section>
@@ -49,9 +51,9 @@
     <div id="diaria" class="tarjeta diaria"></div>
     <div id="sobres"></div>
     <nav class="accesos">
-      <button data-accion="libre"><img src="img/iconos/libre.webp" alt="">Entreno libre</button>
-      <button data-ir="album"><img src="img/iconos/album.webp" alt="">Álbum</button>
-      <button data-ir="trofeos"><img src="img/iconos/vitrina.webp" alt="">Vitrina</button>
+      <button data-accion="libre"><img src="img/iconos/libre.webp" alt=""><span data-t="libre">Entreno libre</span></button>
+      <button data-ir="album"><img src="img/iconos/album.webp" alt=""><span data-t="album">Álbum</span></button>
+      <button data-ir="trofeos"><img src="img/iconos/vitrina.webp" alt=""><span data-t="vitrina">Vitrina</span></button>
       <button data-ir="tienda"><img src="img/iconos/tienda.webp" alt="">Tienda</button>
       <button data-ir="progreso"><img src="img/iconos/progreso.webp" alt="">Progreso</button>
       <button data-ir="ajustes"><img src="img/iconos/ajustes.webp" alt="">Ajustes</button>
@@ -60,7 +62,7 @@
     <div id="arcade" class="arcade"></div>
     <h2 class="rotulo">Escuela de teclado</h2>
     <div id="escuela" class="temporada"></div>
-    <h2 class="rotulo">La temporada</h2>
+    <h2 class="rotulo" data-t="temporada">La temporada</h2>
     <div id="temporada" class="temporada"></div>
   </section>
 
@@ -69,7 +71,7 @@
       <video id="v-video" playsinline></video>
       <div id="v-charla" class="charla-texto"></div>
       <div class="botones centro">
-        <button id="v-saltar" class="prim">¡Al campo! ▶</button>
+        <button id="v-saltar" class="prim" data-t="alCampo">¡Al campo! ▶</button>
       </div>
     </div>
   </section>
@@ -103,7 +105,7 @@
   <section id="p-penaltis" class="pantalla juego">
     <div class="barra-juego">
       <button class="sec mini" data-salir title="Salir (Esc)">✕</button>
-      <div class="titulo-juego">🥅 Tanda de penaltis</div>
+      <div class="titulo-juego" data-t="tituloPenaltis">🥅 Tanda de penaltis</div>
       <div id="pe-marcas" class="marcas"></div>
     </div>
     <div id="pe-zona" class="zona-penalti">
@@ -119,8 +121,8 @@
   <section id="p-portero" class="pantalla juego">
     <div class="barra-juego">
       <button class="sec mini" data-salir title="Salir (Esc)">✕</button>
-      <div class="titulo-juego">🧤 Hoy eres portero</div>
-      <div class="marcadores"><span id="po-vidas"></span><b id="po-paradas">0</b><small>paradas</small></div>
+      <div class="titulo-juego" data-t="tituloPortero">🧤 Hoy eres portero</div>
+      <div class="marcadores"><span id="po-vidas"></span><b id="po-paradas">0</b><small data-t="paradas">paradas</small></div>
     </div>
     <div id="po-zona" class="zona-portero"><div class="red"></div><div id="po-msg" class="msg-juego"></div></div>
     <p class="aviso-movil">Toca el campo para sacar el teclado.</p>
@@ -139,32 +141,29 @@
   <section id="p-resultado" class="pantalla"><div id="resultado" class="tarjeta resultado"></div></section>
 
   <section id="p-album" class="pantalla">
-    <div class="titulo"><button class="sec mini" data-ir="menu">←</button><h2>Álbum de cromos</h2><span id="al-cuenta" class="chip"></span></div>
-    <p class="ayuda">Ganas cromos al superar misiones y abriendo sobres. La media de cada jugador sube cuanto mejor dominas su tecla, y al dominarla del todo su carta brilla.</p>
+    <div class="titulo"><button class="sec mini" data-ir="menu">←</button><h2 data-t="albumTitulo">Álbum de cromos</h2><span id="al-cuenta" class="chip"></span></div>
+    <p class="ayuda" data-t="albumAyuda">Ganas cromos al superar misiones y abriendo sobres. La media de cada jugador sube cuanto mejor dominas su tecla, y al dominarla del todo su carta brilla.</p>
     <div id="al-sobres"></div>
     <div id="album" class="album"></div>
   </section>
 
   <section id="p-trofeos" class="pantalla">
-    <div class="titulo"><button class="sec mini" data-ir="menu">←</button><h2>Vitrina de trofeos</h2><span id="tr-cuenta" class="chip"></span></div>
+    <div class="titulo"><button class="sec mini" data-ir="menu">←</button><h2 data-t="vitrinaTitulo">Vitrina de trofeos</h2><span id="tr-cuenta" class="chip"></span></div>
     <div id="trofeos" class="trofeos"></div>
   </section>
 
   <section id="p-tienda" class="pantalla">
-    <div class="titulo"><button class="sec mini" data-ir="menu">←</button><h2>Tienda del club</h2><span id="ti-monedas" class="chip"></span></div>
-    <h3>Camisetas</h3><div id="ti-camiseta" class="tienda"></div>
-    <h3>Balones</h3><div id="ti-balon" class="tienda"></div>
-    <h3>Sobres de cromos</h3><div id="ti-sobres" class="tienda"></div>
-    <h3>Estadios</h3><div id="ti-estadio" class="tienda"></div>
+    <div class="titulo"><button class="sec mini" data-ir="menu">←</button><h2 data-t="tiendaTitulo">Tienda del club</h2><span id="ti-monedas" class="chip"></span></div>
+    <div id="ti-secciones"></div>
   </section>
 
   <section id="p-progreso" class="pantalla">
     <div class="titulo"><button class="sec mini" data-ir="menu">←</button><h2>Tu progreso</h2></div>
     <div id="pr-resumen" class="cifras"></div>
     <h3>Tus teclas</h3>
-    <p class="ayuda">Verde: dominada · amarillo: casi · rojo: hay que entrenarla · gris: aún no ha salido. El míster te pone más de las rojas.</p>
+    <p class="ayuda" data-t="progresoAyuda">Verde: dominada · amarillo: casi · rojo: hay que entrenarla · gris: aún no ha salido. El míster te pone más de las rojas.</p>
     <div id="pr-teclado" class="teclado calor"></div>
-    <h3>Últimos entrenamientos</h3>
+    <h3 data-t="ultimos">Últimos entrenamientos</h3>
     <div id="pr-grafica" class="grafica"></div>
     <div id="pr-diploma"></div>
   </section>
@@ -173,10 +172,13 @@
     <div class="titulo"><button class="sec mini" data-ir="menu">←</button><h2>Ajustes</h2></div>
     <div class="tarjeta formulario">
       <label>Nombre<input id="a-nombre" maxlength="18"></label>
+      <div class="etiqueta">Temática</div>
+      <p class="ayuda">Cambia el mundo del juego sin perder nada: las teclas, las misiones y las estrellas son las mismas.</p>
+      <div id="a-temas" class="opciones temas"></div>
       <div class="etiqueta">Modo de juego</div>
       <div id="a-modos" class="opciones"></div>
       <label class="check"><input type="checkbox" id="a-sonido"> Efectos de sonido</label>
-      <label class="check"><input type="checkbox" id="a-voz"> Voz del míster</label>
+      <label class="check"><input type="checkbox" id="a-voz"> <span data-t="vozMister">Voz del míster</span></label>
       <div class="etiqueta">Copia de seguridad</div>
       <p class="ayuda">El progreso se guarda en este navegador. Descarga una copia para llevarlo a otro ordenador.</p>
       <div class="botones">
@@ -184,7 +186,7 @@
         <label class="boton sec">Cargar copia<input type="file" id="a-importar" accept=".json" hidden></label>
       </div>
       <div class="botones">
-        <button class="sec" data-ir="perfiles">Cambiar de jugador</button>
+        <button class="sec" data-ir="perfiles" data-t="cambiar">Cambiar de jugador</button>
         <button id="a-borrar" class="peligro">Borrar este jugador</button>
       </div>
       <p id="a-aviso-borrar" class="ayuda" hidden>Para borrar un jugador de la familia, usa el <a href="padres.html">panel para padres</a>.</p>
@@ -203,13 +205,15 @@
 <input id="captura" class="captura" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-hidden="true">
 <div id="modal" class="modal" hidden></div>
 <div id="confeti" class="confeti"></div>
-<script src="palabras.js?v=10"></script>
-<script src="datos.js?v=10"></script>
-<script src="motor.js?v=10"></script>
-<script src="nube.js?v=10"></script>
-<script src="juegos.js?v=10"></script>
-<script src="academia.js?v=10"></script>
-<script src="arcade.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="palabras.js?v=11"></script>
+<script src="datos.js?v=11"></script>
+<script src="temas.js?v=11"></script>
+<script src="motor.js?v=11"></script>
+<script src="nube.js?v=11"></script>
+<script src="juegos.js?v=11"></script>
+<script src="academia.js?v=11"></script>
+<script src="arcade.js?v=11"></script>
+<script src="musica.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

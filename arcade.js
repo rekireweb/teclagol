@@ -19,6 +19,9 @@ const Arcade = {
 
   // ---------- Utilidades comunes ----------
   abierta(p) { return contarMisiones(p) > 0 || p.inicio > 0; },
+  // Los juegos de la temática del jugador, con sus textos
+  lista(p) { return (TEMAS[(p && p.tema) || 'futbol'] || TEMAS.futbol).arcade; },
+  juego(id) { return { ...this.JUEGOS[id], ...(Tema.id === 'musica' && MUSICA.arcadeTxt[id] || {}) }; },
   record(p, id) { return +((p.arcade || {})[id] || 0); },
   medallas(id) { const f = App.modo().tiempo; return this.JUEGOS[id].medallas.map((x) => (x >= 1000 ? Math.round(x / f / 50) * 50 : Math.round(x / f / 5) * 5)); },
   medalla(id, pts) { const t = this.medallas(id); return pts >= t[2] ? 3 : pts >= t[1] ? 2 : pts >= t[0] ? 1 : 0; },
@@ -38,7 +41,7 @@ const Arcade = {
 
   // ---------- Partida ----------
   empezar(id) {
-    const p = App.perfil; const j = this.JUEGOS[id]; App.actual = null; App.inicioJuego = Date.now();
+    const p = App.perfil; const j = this.juego(id); App.actual = null; App.inicioJuego = Date.now();
     App.ir('arcade');
     const s = this.s = { id, j, puntos: 0, combo: 0, maxCombo: 0, maxMult: 1, bien: 0, mal: 0, chars: 0, raf: 0, antes: 0,
       jugando: false, falladas: {}, record: this.record(p, id), recordBatido: false, obj: [], fijo: null, t: 0 };
@@ -111,11 +114,11 @@ const Arcade = {
     $('#ar-puntos').textContent = s.puntos.toLocaleString('es');
     const b = $('#ar-mult'); b.textContent = 'x' + m; b.className = 'mult n' + m + (b.classList.contains('pop') ? ' pop' : '');
     this.zona().classList.toggle('fiebre', m === 4);
-    $('#ar-vidas').textContent = s.vidas != null ? (s.id === 'var' ? '🟨'.repeat(Math.max(0, 3 - s.vidas)) || 'Sin tarjetas' : '⚽'.repeat(Math.max(0, s.vidas)) + '·'.repeat(Math.max(0, 3 - s.vidas))) : '';
+    $('#ar-vidas').textContent = s.vidas != null ? (s.id === 'var' ? '🟨'.repeat(Math.max(0, 3 - s.vidas)) || 'Sin tarjetas' : Tema.t('vida', '⚽').repeat(Math.max(0, s.vidas)) + '·'.repeat(Math.max(0, 3 - s.vidas))) : '';
   },
   fin() {
     const s = this.s; if (!s || !s.jugando) return; s.jugando = false; cancelAnimationFrame(s.raf);
-    Sonido.pito(); $('#ar-msg').innerHTML = `<b class="cuenta">${{ regate: '¡Se acabó!', var: '¡Tarjeta roja!', contra: s.ganaFantasma ? '¡Fantasma batido!' : '¡Meta!' }[s.id] || '¡Final!'}</b>`;
+    Sonido.pito(); $('#ar-msg').innerHTML = `<b class="cuenta">${{ regate: '¡Se acabó!', var: Tema.t('rojaVar', '¡Tarjeta roja!'), contra: s.ganaFantasma ? '¡Fantasma batido!' : '¡Meta!', karaoke: s.ganada ? '¡Ovación!' : '¡Se acabó!', montaje: '¡Se apagan los focos!' }[s.id] || '¡Final!'}</b>`;
     setTimeout(() => {
       if (this.s !== s) return; this.parar();
       App.fin({ tipo: 'arcade', juego: s.id, puntos: s.puntos, recordAntes: s.record, chars: s.chars, errores: s.mal, combo: s.maxCombo,
@@ -124,6 +127,7 @@ const Arcade = {
   },
   parar() {
     if (this.s) { this.s.jugando = false; cancelAnimationFrame(this.s.raf); clearTimeout(this.s.espera); }
+    if (typeof Melodia !== 'undefined') Melodia.parar();
     this.s = null; Entrada.parar(); window.removeEventListener('keydown', this.teclaVar, true);
   },
 
@@ -282,8 +286,8 @@ const Arcade = {
       s.fantasma = s.record || Math.max(15, Math.round(p.ppm * 0.85));
       const rival = p.camiseta === 'blanquiazul' ? 'noche' : 'blanquiazul';
       Arcade.zona().innerHTML = `<div class="frase-contra" id="ar-frase"></div>
-        <div class="pista"><div class="corredor fantasma" id="ar-fantasma" style="left:6%"><small>${s.record ? 'Tu récord · ' + s.fantasma : 'Fantasma · ' + s.fantasma} puls/min</small>${App.camiseta(rival, '')}</div>
-        <div class="corredor yo" id="ar-yo" style="left:6%">${App.camiseta(p.camiseta, p.dorsal)}</div></div>`;
+        <div class="pista"><div class="corredor fantasma" id="ar-fantasma" style="left:6%"><small>${s.record ? 'Tu récord · ' + s.fantasma : 'Fantasma · ' + s.fantasma} puls/min</small>${Tema.id === 'musica' ? App.look(p.look === 'neon' ? 'cuero' : 'neon') : App.camiseta(rival, '')}</div>
+        <div class="corredor yo" id="ar-yo" style="left:6%">${App.avatar(p)}</div></div>`;
       this.pintar(s);
     },
     pintar(s) {
@@ -345,7 +349,7 @@ const Arcade = {
   var: {
     preparar(s) {
       s.vidas = 3; s.aciertos = 0; s.vistas = {}; s.abiertas = 6;
-      Arcade.zona().innerHTML = `<div class="monitor" id="ar-monitor"><div class="rev">● REVISIÓN VAR</div><div class="orden" id="ar-orden">Prepárate</div>
+      Arcade.zona().innerHTML = `<div class="monitor" id="ar-monitor"><div class="rev">${Tema.t('rev', '● REVISIÓN VAR')}</div><div class="orden" id="ar-orden">Prepárate</div>
         <div class="combo-teclas" id="ar-teclas"></div><div class="reloj-var"><i id="ar-rv"></i></div></div>`;
     },
     nueva(s) {
@@ -371,10 +375,10 @@ const Arcade = {
       const a = s.accion;
       if (a.ok(e)) {
         s.libre = true; s.aciertos++; s.vistas[a.orden] = (s.vistas[a.orden] || 0) + 1; s.chars++;
-        if (s.aciertos % 4 === 0 && s.abiertas < Arcade.ACCIONES.length) { s.abiertas++; Arcade.flotar('Nueva jugada: ' + Arcade.ACCIONES[s.abiertas - 1].orden, 50, 86); }
+        if (s.aciertos % 4 === 0 && s.abiertas < Arcade.ACCIONES.length) { s.abiertas++; Arcade.flotar(Tema.t('nuevaVar', 'Nueva jugada: ') + Arcade.ACCIONES[s.abiertas - 1].orden, 50, 86); }
         s.bien++; s.combo++; s.maxCombo = Math.max(s.maxCombo, s.combo); s.maxMult = Math.max(s.maxMult, Arcade.mult(s.combo));
         Sonido.tecla(s.combo); $('#ar-monitor').classList.add('bien');
-        Arcade.sumar(100, 50, 22, elegir(['Decisión correcta', '¡Bien visto!', 'Jugada legal', '¡Al centro del campo!']));
+        Arcade.sumar(100, 50, 22, elegir(Tema.id === 'musica' ? ['¡Suena perfecto!', '¡Bien ajustado!', 'Sonido limpio', '¡El público lo nota!'] : ['Decisión correcta', '¡Bien visto!', 'Jugada legal', '¡Al centro del campo!']));
         s.espera = setTimeout(() => { if (Arcade.s === s && s.jugando) this.nueva(s); }, 380);
       } else this.fallar(s, 'Esa no era');
     },

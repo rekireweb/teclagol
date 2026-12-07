@@ -1,7 +1,7 @@
 """Genera con Gemini los objetos realistas de Teclagol y los recorta con el limpiador de fondos de Rekire.
 
 Uso: python herramientas/iconos.py [grupo|nombre ...]   (sin argumentos: todo lo que falte)
-Grupos: tienda, iconos, trofeos, cromos, mister.
+Grupos: tienda, iconos, trofeos, cromos, mister, musica, cromos-musica, coach.
 Claves: Gemini en C:/IAS/shared/gemini-api-key.txt y la del limpiador en shared/credenciales-extra.tsv.
 Nada de eso va al repositorio ni al hosting: solo las imágenes resultantes.
 """
@@ -10,6 +10,7 @@ import base64
 import io
 import json
 import sys
+import urllib.error
 import urllib.request
 import uuid
 import threading
@@ -125,6 +126,89 @@ for i, k in enumerate("abcdefghijklmnñopqrstuvwxyz"):
             "emerald green football shirt without logos, dramatic studio rim lighting, dark teal stadium bokeh "
             "background, full-bleed photo with no border and no frame, no text, not a real person.", recortar=False)
 
+# ---------- Temática de música: academia de ídolos (todo ficticio: ni artistas, ni grupos, ni marcas reales) ----------
+MUSICA = IMG / "musica"
+LOOK = (FOTO + "A single fictional pop idol stage outfit on an invisible ghost mannequin, front view, full upper body "
+        "and trousers or skirt visible, fashion catalogue style, no face, no person. Outfit: ")
+MICRO = FOTO + "A single microphone, slight three-quarter view, premium product shot: "
+for id_, d in {
+    "chandal": "a comfy dance practice outfit: plain black oversized hoodie and black joggers",
+    "sudadera": "a pastel lilac academy hoodie and white joggers, sporty and cute",
+    "oversize": "an oversized white t-shirt with a plain red overshirt and loose jeans, streetwear",
+    "vaquera": "a denim jacket over a white top with light blue jeans, casual pop style",
+    "lentejuelas": "a sparkling silver sequin jacket over a black top and black trousers, stage glam",
+    "blanco": "an elegant all-white stage suit with subtle silver embroidery",
+    "neon": "a futuristic outfit with glowing neon pink and cyan piping, black base, techno pop",
+    "colegial": "a pop school-uniform style stage outfit: navy blazer, plaid pleated skirt, white shirt, tie",
+    "cuero": "a black leather jacket with silver studs, black jeans and chain belt, rock pop",
+    "pastel": "a soft pastel outfit: mint cropped jacket, pink pleated trousers, dreamy pop",
+    "estrella": "a dramatic midnight blue stage cape with tiny embroidered stars over a shimmering bodysuit",
+    "dorado": "a luxurious golden gala stage suit with metallic shine, special limited edition",
+}.items():
+    encargo("musica", f"look-{id_}", MUSICA / "tienda" / f"look-{id_}.webp", "1:1", LOOK + d + ".")
+for id_, d in {
+    "clasico": "a classic black handheld vocal microphone with silver mesh grille",
+    "diadema": "a slim headset microphone for dancers, skin-tone thin boom, displayed on a small stand",
+    "dorado": "a shiny polished gold handheld microphone",
+    "brillantes": "a handheld microphone completely covered in sparkling rhinestones",
+    "vintage": "a chrome vintage studio microphone with retro grille on a small stand",
+    "neon": "a futuristic translucent microphone glowing with neon pink and cyan light",
+}.items():
+    encargo("musica", f"micro-{id_}", MUSICA / "tienda" / f"micro-{id_}.webp", "1:1", MICRO + d + ".")
+for id_, d in {
+    "voz": "a pair of modern studio headphones next to a glass of water with lemon",
+    "nota": "a golden handheld microphone with a sparkle of light",
+    "coreo": "a pair of white dance sneakers with pink laces, dynamic",
+    "lluvia": "three shiny 3D musical notes floating, glossy violet and pink",
+    "clase": "a small in-ear stage monitor earpiece with a coiled cable on a black case",
+    "batalla": "two microphones crossed like swords with sparks between them",
+    "debut": "a golden concert VIP ticket with a star, glossy",
+    "libre": "a portable speaker with glowing sound waves",
+    "album": "an open photocard binder album with colourful blank glossy cards in sleeves",
+    "vitrina": "a shiny golden music award statuette shaped like a star on a black base",
+    "tienda": "a premium shopping bag with a sparkly sequin jacket peeking out",
+    "sobre": "a sealed holographic foil photocard pack, violet and pink, glowing edges",
+    "karaoke": "a retro karaoke microphone with a small glowing screen showing colourful bars",
+    "escenario": "a miniature concert stage model with tiny spotlights and an LED screen",
+    "mesa": "a compact professional audio mixing desk with glowing faders",
+    "fama": "a golden stopwatch with a star on it",
+    "carrera": "a lightstick glowing pink with motion streaks",
+    "jurado": "a big shiny round red talent show buzzer button",
+    "focos": "a stage moving-head spotlight fixture with a bright beam",
+    "pantalla": "a big LED video wall panel glowing with abstract colour",
+    "altavoz": "a large black concert loudspeaker stack",
+    "humo": "a stage fog machine puffing white smoke",
+    "confeti": "a stage confetti cannon shooting colourful confetti",
+    "bateria": "a shiny modern drum kit",
+    "teclado": "a modern stage synthesizer keyboard on a stand",
+    "laser": "a stage laser projector emitting green and violet laser beams",
+    "espejos": "a sparkling disco mirror ball",
+    "fuego": "a stage flame effect machine shooting a tall flame",
+    "pasarela": "a short glossy illuminated stage catwalk platform with light strips",
+    "pie": "a microphone on a chrome stand, centre stage",
+}.items():
+    encargo("musica", f"im-{id_}", MUSICA / "iconos" / f"{id_}.webp", "1:1", OBJETO + d + ".")
+
+IDOLAS = set("acegilmnñoruwxyz")
+PAPELES = ["lead vocalist", "rapper", "main dancer", "visual", "leader", "youngest member"]
+ESTILOS = ["sparkly silver stage jacket", "pastel streetwear outfit", "black and neon stage outfit", "white elegant stage outfit",
+           "colourful oversized jacket", "denim and glitter outfit"]
+PELO = ["black hair", "pink dyed hair", "brown wavy hair", "platinum blonde hair", "blue dyed hair", "curly dark hair",
+        "red dyed hair", "silver hair", "long straight black hair"]
+for i, k in enumerate("abcdefghijklmnñopqrstuvwxyz"):
+    quien = "young woman" if k in IDOLAS else "young man"
+    encargo("cromos-musica", f"idolo-{k}", MUSICA / "cromos" / f"{'enye' if k == 'ñ' else k}.webp", "3:4",
+            f"Photorealistic head-and-shoulders portrait of a fictional pop idol singer, a {quien} aged about 21, "
+            f"{PIELES[i % 6]}, {PELO[i % 9]}, {PAPELES[i % 6]}, bright confident smile, wearing a {ESTILOS[i % 6]}, "
+            "glossy concert lighting with pink and violet stage bokeh behind, photocard style, full-bleed photo with no "
+            "border and no frame, no text, no logos, not a real person, not a real celebrity.", recortar=False)
+
+encargo("coach", "coach", MUSICA / "coach.webp", "1:1",
+        "Photorealistic portrait of a friendly fictional vocal and dance coach, a Spanish woman in her forties, dark hair "
+        "in a stylish bun, warm big smile, small hoop earrings, black stage jacket with a headset microphone, blurred "
+        "concert stage with violet lights behind, head and shoulders, cinematic light, not a real person, no text, no logos.",
+        recortar=False)
+
 encargo("mister", "mister", IMG / "mister.webp", "1:1",
         "Photorealistic portrait of a friendly fictional football coach in his sixties, short grey hair and grey "
         "beard, round glasses, warm big smile, dark green tracksuit jacket, blurred stadium at dusk behind, "
@@ -139,8 +223,15 @@ def gemini(prompt, aspecto):
     pet = urllib.request.Request(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-image:generateContent",
         json.dumps(cuerpo).encode(), {"Content-Type": "application/json", "x-goog-api-key": k})
-    with urllib.request.urlopen(pet, timeout=300) as r:
-        resp = json.load(r)
+    for intento in range(8):
+        try:
+            with urllib.request.urlopen(pet, timeout=300) as r:
+                resp = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 503) or intento == 7:
+                raise
+            time.sleep(45 + intento * 15)
     for parte in resp["candidates"][0]["content"]["parts"]:
         datos = parte.get("inlineData") or parte.get("inline_data")
         if datos:
@@ -202,6 +293,6 @@ if __name__ == "__main__":
     pedidos = sys.argv[1:]
     nombres = [n for n, e in ENCARGOS.items() if (not pedidos and not e[1].exists()) or n in pedidos or e[0] in pedidos]
     print(len(nombres), "encargos")
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(3) as pool:
         for linea in pool.map(hacer, nombres):
             print(linea, flush=True)

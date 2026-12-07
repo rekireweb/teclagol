@@ -124,9 +124,9 @@ const Teclear = {
     const balon = Penaltis.balon();
     $('#t-campo').innerHTML = cfg.tipo === 'partido'
       ? `<div class="marcador"><span>${esc(p.nombre)}</span><b id="t-goles">0</b><i>–</i><b id="t-contra">0</b><span>${esc(cfg.rivalNombre)}</span></div>
-         <div class="cesped"><span class="porteria-d">🥅</span><span id="t-rival" class="ficha rival">🏃</span><span id="t-balon" class="ficha">${balon}</span></div>
-         <div id="t-aviso" class="aviso-campo">Completa la jugada antes de que el rival llegue a la portería</div>`
-      : `<div class="cesped"><span class="porteria-d">🥅</span><span id="t-balon" class="ficha">${balon}</span></div>`;
+         <div class="cesped"><span class="porteria-d">${Tema.t('porteria', '🥅')}</span><span id="t-rival" class="ficha rival">${Tema.t('rivalFicha', '🏃')}</span><span id="t-balon" class="ficha">${balon}</span></div>
+         <div id="t-aviso" class="aviso-campo">${Tema.t('avisoPartido', 'Completa la jugada antes de que el rival llegue a la portería')}</div>`
+      : `<div class="cesped"><span class="porteria-d">${Tema.t('porteria', '🥅')}</span><span id="t-balon" class="ficha">${balon}</span></div>`;
     this.linea();
     Entrada.activar((c) => this.tecla(c));
   },
@@ -191,11 +191,11 @@ const Teclear = {
       Sonido.gol(); return this.fin();
     }
     s.pausa = true; const av = $('#t-aviso');
-    if (completa) { s.goles++; $('#t-goles').textContent = s.goles; av.innerHTML = '<b class="gol">¡GOOOL!</b>'; Sonido.gol(); App.confeti(30); }
-    else { s.contra++; $('#t-contra').textContent = s.contra; av.innerHTML = `<b class="gol-rival">Gol de ${esc(s.rivalNombre)}</b>`; Sonido.fallo(); }
+    if (completa) { s.goles++; $('#t-goles').textContent = s.goles; av.innerHTML = `<b class="gol">${Tema.t('gol', '¡GOOOL!')}</b>`; Sonido.gol(); App.confeti(30); }
+    else { s.contra++; $('#t-contra').textContent = s.contra; av.innerHTML = `<b class="gol-rival">${Tema.t('golRival', 'Gol de {r}', { r: esc(s.rivalNombre) })}</b>`; Sonido.fallo(); }
     setTimeout(() => {
       if (this.s !== s) return;
-      if (s.i + 1 < s.lineas.length) { s.i++; s.pausa = false; s.ultima = 0; av.textContent = `Jugada ${s.i + 1} de ${s.lineas.length}`; this.linea(); }
+      if (s.i + 1 < s.lineas.length) { s.i++; s.pausa = false; s.ultima = 0; av.textContent = `${Tema.t('jugada', 'Jugada')} ${s.i + 1} de ${s.lineas.length}`; this.linea(); }
       else this.fin();
     }, 1500);
   },
@@ -213,12 +213,16 @@ const Penaltis = {
   s: null, TIROS: 6,
   empezar(m) {
     const s = this.s = { m, n: 0, goles: 0, chars: 0, mal: 0, t: null, marcas: [], espera: true };
-    this.marcas(); $('#pe-msg').innerHTML = '<b>Teclea lo que pone en el balón</b><small>antes de que se acabe el tiempo</small>';
+    this.marcas(); $('#pe-msg').innerHTML = Tema.t('instrPenaltis', '<b>Teclea lo que pone en el balón</b><small>antes de que se acabe el tiempo</small>');
     $('#pe-objetivo').textContent = ''; $('#pe-balon').innerHTML = this.balon();
     Entrada.activar((c) => this.tecla(c));
     setTimeout(() => { if (this.s === s) this.tiro(); }, 1800);
   },
-  balon() { const b = TIENDA.balon.find((x) => x.id === App.perfil.balon) || TIENDA.balon[0]; return `<img class="balon-img" src="img/tienda/balon-${b.id}.webp" alt="${b.ic}">`; },
+  balon() {
+    const p = App.perfil;
+    if (Tema.id === 'musica') { const m = TIENDA.micro.find((x) => x.id === p.micro) || TIENDA.micro[0]; return `<img class="balon-img micro" src="img/musica/tienda/micro-${m.id}.webp" alt="🎤">`; }
+    const b = TIENDA.balon.find((x) => x.id === p.balon) || TIENDA.balon[0]; return `<img class="balon-img" src="img/tienda/balon-${b.id}.webp" alt="${b.ic}">`;
+  },
   marcas() { const s = this.s; $('#pe-marcas').innerHTML = Array.from({ length: this.TIROS }, (_, i) => `<i class="${s.marcas[i] || ''}"></i>`).join(''); },
   tiro() {
     const s = this.s; const p = App.perfil; if (s.n >= this.TIROS) return this.fin();
@@ -253,7 +257,7 @@ const Penaltis = {
     $('#pe-balon').classList.add(gol ? 'gol-' + lado : 'parado');
     $('#pe-portero').classList.add(gol ? (lado === 'izq' ? 'tira-der' : 'tira-izq') : 'para');
     s.marcas[s.n] = gol ? 'si' : 'no'; if (gol) { s.goles++; Sonido.gol(); App.confeti(20); } else Sonido.fallo();
-    $('#pe-msg').innerHTML = gol ? '<b class="gol">¡GOOOL!</b>' : '<b class="gol-rival">¡Paradón del portero!</b>';
+    $('#pe-msg').innerHTML = gol ? `<b class="gol">${Tema.t('golPenalti', '¡GOOOL!')}</b>` : `<b class="gol-rival">${Tema.t('paradon', '¡Paradón del portero!')}</b>`;
     s.n++; this.marcas();
     setTimeout(() => { if (this.s === s) this.tiro(); }, 1500);
   },
@@ -273,11 +277,11 @@ const Portero = {
     const s = this.s = { m, balones: [], paradas: 0, vidas: 3, mal: 0, raf: 0, sigue: 0, antes: 0,
       caida: limitar(mediaTiempo(p) * 6.5, 3800, 9000) * App.modo().tiempo };
     $('#po-zona').querySelectorAll('.balon-p').forEach((e) => e.remove());
-    $('#po-msg').innerHTML = '<b>¡Que no entre ninguno!</b><small>Teclea la letra de cada balón para pararlo</small>';
+    $('#po-msg').innerHTML = Tema.t('instrPortero', '<b>¡Que no entre ninguno!</b><small>Teclea la letra de cada balón para pararlo</small>');
     this.marcador(); Entrada.activar((c) => this.tecla(c));
     setTimeout(() => { if (this.s !== s) return; $('#po-msg').textContent = ''; Sonido.pito(); s.antes = performance.now(); s.raf = requestAnimationFrame((t) => this.bucle(t)); }, 1800);
   },
-  marcador() { const s = this.s; $('#po-vidas').textContent = '🧤'.repeat(s.vidas) + '✖️'.repeat(3 - s.vidas); $('#po-paradas').textContent = s.paradas; },
+  marcador() { const s = this.s; $('#po-vidas').textContent = Tema.t('vidaPortero', '🧤').repeat(s.vidas) + '✖️'.repeat(3 - s.vidas); $('#po-paradas').textContent = s.paradas; },
   nuevo() {
     const s = this.s; const c = Generador.objetivo(App.perfil, s.m, false);
     const e = document.createElement('div'); e.className = 'balon-p'; e.innerHTML = `<span>${esc(c)}</span>`;

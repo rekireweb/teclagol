@@ -152,7 +152,7 @@ function limpiar_perfil(array $p): array
         }
     }
     $arcade = [];
-    foreach (array_slice($mapa($p['arcade'] ?? null), 0, 10, true) as $k => $v) {
+    foreach (array_slice($mapa($p['arcade'] ?? null), 0, 20, true) as $k => $v) {
         if (preg_match('/^[a-z0-9]{1,12}$/', (string) $k)) {
             $arcade[(string) $k] = $ent($v, 0, 10000000);
         }
@@ -183,6 +183,8 @@ function limpiar_perfil(array $p): array
         'id' => (string) $p['id'], 'nombre' => $texto($p['nombre'] ?? '', 18) ?: 'Jugador',
         'modo' => $ident($p['modo'] ?? '', 'normal'), 'camiseta' => $ident($p['camiseta'] ?? '', 'verde'),
         'balon' => $ident($p['balon'] ?? '', 'clasico'), 'estadio' => $ident($p['estadio'] ?? '', 'cesped'),
+        'tema' => $ident($p['tema'] ?? '', 'futbol'), 'look' => $ident($p['look'] ?? '', 'chandal'),
+        'micro' => $ident($p['micro'] ?? '', 'clasico'), 'escenario' => $ident($p['escenario'] ?? '', 'sala'),
         'dorsal' => $ent($p['dorsal'] ?? 10, 0, 99), 'inicio' => $ent($p['inicio'] ?? 0, 0, 9),
         'xp' => $ent($p['xp'] ?? 0), 'monedas' => $ent($p['monedas'] ?? 0), 'racha' => $ent($p['racha'] ?? 0, 0, 100000),
         'ppm' => $ent($p['ppm'] ?? 40, 5, 2000), 'ultimoDia' => $fecha($p['ultimoDia'] ?? ''), 'creado' => $fecha($p['creado'] ?? ''),
@@ -191,7 +193,7 @@ function limpiar_perfil(array $p): array
         'modificado' => min((int) (microtime(true) * 1000) + 300000, max(0, (int) (is_numeric($p['modificado'] ?? 0) ? $p['modificado'] : 0))),
         'teclas' => (object) $teclas, 'misiones' => (object) $misiones, 'derrotas' => (object) $derrotas, 'cromos' => (object) $cromos,
         'academia' => (object) $academia, 'trofeos' => (object) $trofeos, 'dias' => (object) $dias, 'historial' => $historial,
-        'compras' => $lista($p['compras'] ?? null, '/^[a-z]{1,12}:[a-z0-9]{1,20}$/', 60),
+        'compras' => $lista($p['compras'] ?? null, '/^[a-z]{1,12}:[a-z0-9]{1,20}$/', 120),
         'vistos' => $lista($p['vistos'] ?? null, '/^[a-z0-9]{1,12}$/', 30),
         'diaria' => $diaria, 'diploma' => $diploma, 'arcade' => (object) $arcade, 'arcadeHoy' => $arcadeHoy,
         'sobres' => $ent($p['sobres'] ?? 0, 0, 999), 'sobreDia' => $fecha($p['sobreDia'] ?? ''),

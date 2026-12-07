@@ -118,7 +118,7 @@ const TROFEOS = [
   { id: 'arcade1', ic: '🕹️', n: 'Jugón', d: 'Gana una medalla en la zona arcade', si: (p, r) => r && r.tipo === 'arcade' && r.estrellas >= 1 },
   { id: 'fiebre', ic: '🔥', n: 'Fiebre', d: 'Llega al multiplicador x4 en la zona arcade', si: (p, r) => r && r.tipo === 'arcade' && r.mult >= 4 },
   { id: 'regate30', ic: '🌀', n: 'Regateador', d: 'Encadena 30 regates en una carrera', si: (p, r) => r && r.juego === 'regate' && r.aciertos >= 30 },
-  { id: 'oros', ic: '🥇', n: 'Triple oro', d: 'Consigue el oro en los tres juegos arcade', si: (p) => Object.keys(Arcade.JUEGOS).every((id) => Arcade.medalla(id, Arcade.record(p, id)) >= 3) },
+  { id: 'oros', ic: '🥇', n: 'Triple oro', d: 'Consigue el oro en tres juegos arcade distintos', si: (p) => Arcade.lista(p).filter((id) => Arcade.medalla(id, Arcade.record(p, id)) >= 3).length >= 3 },
   { id: 'diploma', ic: '📜', n: 'Diploma', d: 'Supera la prueba final', si: (p) => !!p.diploma },
 ];
 

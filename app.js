@@ -55,7 +55,9 @@ const App = {
   salir() { this.ir(this.perfil ? 'menu' : 'perfiles'); },
   aplicar() {
     const p = this.perfil; const b = document.body;
-    b.dataset.modo = p ? p.modo : 'normal'; b.dataset.estadio = p ? p.estadio : 'cesped';
+    if (p) { p.tema = TEMAS[p.tema] ? p.tema : 'futbol'; p.look = p.look || 'chandal'; p.micro = p.micro || 'clasico'; p.escenario = p.escenario || 'sala'; }
+    Tema.aplicar(this.pantalla === 'nuevo' && this.borrador ? this.borrador.tema : p ? p.tema : 'futbol');
+    b.dataset.modo = p ? p.modo : 'normal'; b.dataset.estadio = p ? (Tema.id === 'musica' ? 'esc-' + p.escenario : p.estadio) : 'cesped';
     Sonido.activo = !p || p.sonido; Sonido.conVoz = !p || p.voz;
   },
   modo() { return MODOS.find((m) => m.id === this.perfil.modo) || MODOS[1]; },
@@ -67,12 +69,18 @@ const App = {
     const tinta = ['blanquiazul', 'franja', 'amarilla', 'oro', 'blancoro', 'blancaroja', 'naranja', 'celeste', 'bandaverde'].includes(c.id) ? '#14213d' : '#fff';
     return `<span class="camiseta foto" style="--img:url('img/tienda/camiseta-${c.id}.webp');--tinta:${tinta}" aria-hidden="true">${dorsal !== '' && dorsal != null ? `<b>${esc(dorsal)}</b>` : ''}</span>`;
   },
+  look(id) {
+    const l = TIENDA.look.find((x) => x.id === id) || TIENDA.look[0];
+    return `<span class="camiseta foto look" style="--img:url('img/musica/tienda/look-${l.id}.webp')" aria-hidden="true"></span>`;
+  },
+  // Lo que representa al jugador: su camiseta con dorsal o su vestuario de escenario
+  avatar(p) { return p.tema === 'musica' ? this.look(p.look) : this.camiseta(p.camiseta, p.dorsal); },
   estrellas(n) { return `<div class="estrellas">${[1, 2, 3].map((i) => `<span class="${i <= n ? 'on' : ''}">⭐</span>`).join('')}</div>`; },
   mister(clave) {
-    const lista = FRASES_MISTER[clave]; const i = azar(lista.length); Sonido.voz(`${clave}-${i + 1}`); return lista[i];
+    const lista = FRASES_MISTER[clave]; const i = azar(lista.length); Sonido.voz(`${Tema.id === 'musica' ? 'musica/' : ''}${clave}-${i + 1}`); return lista[i];
   },
   confeti(n) {
-    const c = $('#confeti'); const col = ['#3fa34d', '#f5b301', '#e03131', '#1c7ed6', '#ffffff'];
+    const c = $('#confeti'); const col = Tema.id === 'musica' ? ['#ff4fd8', '#b388ff', '#4fd1ff', '#ffd23f', '#ffffff'] : ['#3fa34d', '#f5b301', '#e03131', '#1c7ed6', '#ffffff'];
     for (let i = 0; i < n; i++) {
       const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = elegir(col);
       e.style.animationDuration = 1.6 + Math.random() * 1.6 + 's'; e.style.animationDelay = Math.random() * 0.3 + 's';
@@ -84,8 +92,8 @@ const App = {
 
   // ---------- Perfiles ----------
   ver_perfiles() {
-    $('#lista-perfiles').innerHTML = Datos.todo.perfiles.map((p) => `<button class="perfil" data-p="${p.id}">${this.camiseta(p.camiseta, p.dorsal)}<b>${esc(p.nombre)}</b>
-      <small>${categoria(p).nombre} · ⭐ ${contarEstrellas(p)}</small></button>`).join('') + '<button class="perfil nuevo" data-ir="nuevo"><span class="mas">＋</span><b>Nuevo fichaje</b></button>';
+    $('#lista-perfiles').innerHTML = Datos.todo.perfiles.map((p) => `<button class="perfil" data-p="${p.id}">${this.avatar(p)}<b>${esc(p.nombre)}</b>
+      <small>${(TEMAS[p.tema] || TEMAS.futbol).ic} ${(TEMAS[p.tema] || TEMAS.futbol).n} · ⭐ ${contarEstrellas(p)}</small></button>`).join('') + '<button class="perfil nuevo" data-ir="nuevo"><span class="mas">＋</span><b>Nuevo jugador</b></button>';
     const f = Nube.familia();
     $('#nube').innerHTML = f
       ? `<span class="ic">☁️</span><div class="txt"><b>Familia ${esc(f.nombre)}</b><small>El progreso se guarda en el servidor. Código para otros equipos: <kbd>${esc(f.codigo)}</kbd></small></div>
@@ -118,15 +126,19 @@ const App = {
     };
   },
   ver_nuevo() {
-    const d = this.borrador = { camiseta: 'verde', dorsal: 10, modo: 'nino', inicio: 0 };
-    const gratis = TIENDA.camiseta.filter((c) => !c.precio);
+    const d = this.borrador = { tema: 'futbol', camiseta: 'verde', look: 'chandal', dorsal: 10, modo: 'nino', inicio: 0 };
     const pintar = () => {
-      $('#n-camisetas').innerHTML = gratis.map((c) => `<button class="${c.id === d.camiseta ? 'sel' : ''}" data-v="${c.id}" title="${c.n}">${this.camiseta(c.id, d.dorsal)}</button>`).join('');
+      Tema.aplicar(d.tema); const mus = d.tema === 'musica';
+      $('#n-tema').innerHTML = Object.values(TEMAS).map((t) => `<button class="${t.id === d.tema ? 'sel' : ''}" data-v="${t.id}"><b>${t.ic} ${t.n}</b><small>${t.d}</small></button>`).join('');
+      $('#n-dorsal-caja').hidden = mus;
+      $('#n-camisetas').innerHTML = mus
+        ? TIENDA.look.filter((c) => !c.precio).map((c) => `<button class="${c.id === d.look ? 'sel' : ''}" data-v="${c.id}" title="${c.n}">${this.look(c.id)}</button>`).join('')
+        : TIENDA.camiseta.filter((c) => !c.precio).map((c) => `<button class="${c.id === d.camiseta ? 'sel' : ''}" data-v="${c.id}" title="${c.n}">${this.camiseta(c.id, d.dorsal)}</button>`).join('');
       $('#n-dorsales').innerHTML = [1, 4, 6, 7, 8, 9, 10, 11, 14, 21].map((n) => `<button class="${n === d.dorsal ? 'sel' : ''}" data-v="${n}">${n}</button>`).join('');
       $('#n-modos').innerHTML = MODOS.map((m) => `<button class="${m.id === d.modo ? 'sel' : ''}" data-v="${m.id}"><b>${m.n}</b><small>${m.d}</small></button>`).join('');
-      $('#n-inicio').innerHTML = [[0, 'Desde cero', 'Nunca he escrito con todos los dedos'], [3, 'Conozco la fila central', 'Empiezo en la Copa de la ciudad'], [7, 'Ya escribo sin mirar', 'Solo mayúsculas, tildes y velocidad']]
+      $('#n-inicio').innerHTML = [[0, 'Desde cero', 'Nunca he escrito con todos los dedos'], [3, 'Conozco la fila central', 'Empiezo en: ' + MODULOS[3].nombre], [7, 'Ya escribo sin mirar', 'Solo mayúsculas, tildes y velocidad']]
         .map(([n, t, s]) => `<button class="${n === d.inicio ? 'sel' : ''}" data-v="${n}"><b>${t}</b><small>${s}</small></button>`).join('');
-      [['#n-camisetas', 'camiseta', String], ['#n-dorsales', 'dorsal', Number], ['#n-modos', 'modo', String], ['#n-inicio', 'inicio', Number]].forEach(([sel, campo, tipo]) =>
+      [['#n-tema', 'tema', String], ['#n-camisetas', mus ? 'look' : 'camiseta', String], ['#n-dorsales', 'dorsal', Number], ['#n-modos', 'modo', String], ['#n-inicio', 'inicio', Number]].forEach(([sel, campo, tipo]) =>
         $(sel).querySelectorAll('button').forEach((b) => (b.onclick = () => { d[campo] = tipo(b.dataset.v); pintar(); })));
     };
     pintar(); $('#n-nombre').value = ''; setTimeout(() => $('#n-nombre').focus(), 50);
@@ -135,6 +147,7 @@ const App = {
     const nombre = $('#n-nombre').value.trim(); const d = this.borrador;
     if (!nombre) { $('#n-nombre').focus(); $('#n-nombre').classList.add('falta'); return; }
     this.perfil = Datos.nuevo(nombre, d.modo, d.camiseta, d.dorsal, d.inicio);
+    Object.assign(this.perfil, { tema: d.tema, look: d.look, micro: 'clasico', escenario: 'sala' }); this.borrador = null; Datos.guardar();
     this.video('bienvenida', () => this.ir('menu'));
   },
   borrar() {
@@ -145,12 +158,12 @@ const App = {
   // ---------- Vestuario ----------
   ver_menu() {
     const p = this.perfil; const cat = categoria(p); this.diaria();
-    $('#cabecera').innerHTML = `${this.camiseta(p.camiseta, p.dorsal)}<div class="quien"><b>${esc(p.nombre)}</b>
+    $('#cabecera').innerHTML = `${this.avatar(p)}<div class="quien"><b>${esc(p.nombre)}</b>
       <small>${cat.nombre}${cat.falta ? ` · faltan ${cat.falta} puntos para subir` : ''}</small><div class="xp"><i style="width:${Math.round(cat.pct * 100)}%"></i></div></div>
       <div class="chips"><span class="chip" title="Días seguidos entrenando">🔥 ${+p.racha || 0}</span><span class="chip" title="Estrellas">⭐ ${contarEstrellas(p)}</span><span class="chip" title="Monedas">💰 ${+p.monedas || 0}</span></div>`;
     const sig = siguienteMision(p);
-    const saludo = p.ultimoDia === hoy() ? '¡Buen trabajo hoy! ¿Otra misión?' : (p.racha > 1 && p.ultimoDia === ayer() ? `Llevas ${p.racha} días seguidos. ¡Hoy no se rompe la racha!` : elegir(FRASES_MISTER.hola));
-    $('#mister').innerHTML = `<div class="foto-mister"><img src="img/mister.webp" alt="" onerror="this.remove()"></div><div class="bocadillo"><p>${saludo}</p>
+    const saludo = p.ultimoDia === hoy() ? Tema.t('saludoHoy', '¡Buen trabajo hoy! ¿Otra misión?') : (p.racha > 1 && p.ultimoDia === ayer() ? Tema.t('saludoRacha', 'Llevas {n} días seguidos. ¡Hoy no se rompe la racha!', { n: p.racha }) : elegir(FRASES_MISTER.hola));
+    $('#mister').innerHTML = `<div class="foto-mister"><img src="${Tema.img('img/mister.webp')}" alt="" onerror="this.remove()"></div><div class="bocadillo"><p>${saludo}</p>
       ${sig ? `<button class="prim grande" data-enter id="continuar">${sig.m.misiones[sig.i].icono} ${sig.m.nombre}: ${sig.m.misiones[sig.i].nombre} ▶</button>` : '<button class="prim grande" data-ir="diploma">📜 Ver mi diploma</button>'}</div>`;
     if (sig) $('#continuar').onclick = () => this.lanzar(sig.m, sig.i);
     const d = p.diaria;
@@ -160,16 +173,16 @@ const App = {
     p.academia = p.academia || {}; const hechasEsc = Academia.hechas(p); const sigEsc = Academia.siguiente(p);
     $('#escuela').innerHTML = `<article class="competicion${sigEsc ? '' : ' ganado'}"><header><span class="escudo">🎓</span>
       <div><h3>Las teclas especiales</h3><small>Para quien empieza con el ordenador: Intro, borrar, flechas, números, signos y atajos · ${hechasEsc} de ${LECCIONES.length}</small></div>
-      ${sigEsc ? '' : '<span class="chip">🏆 Completada</span>'}<button class="sec mini" data-charla="escuela" title="Ver la charla del míster">🎬</button></header>
+      ${sigEsc ? '' : '<span class="chip">🏆 Completada</span>'}<button class="sec mini" data-charla="escuela" title="${Tema.t('charlaMister', 'Ver la charla del míster')}">🎬</button></header>
       <div class="nodos">${LECCIONES.map((l, i) => { const e = p.academia[l.id] || 0; const abierta = Academia.abierta(p, i);
         return `<button class="nodo${abierta ? '' : ' bloq'}${e ? ' hecha' : ''}${sigEsc === l && !contarMisiones(p) ? ' sigue' : ''}" ${abierta ? `data-l="${i}"` : 'disabled'}>
           <i>${abierta ? `<span class="tapa">${TAPAS[l.id] || l.icono}</span>` : '🔒'}</i><b>${l.nombre}</b><span>${'⭐'.repeat(e)}<s>${'⭐'.repeat(3 - e)}</s></span></button>`; }).join('')}</div></article>`;
     const abierta = Arcade.abierta(p);
-    $('#arcade').innerHTML = Object.entries(Arcade.JUEGOS).map(([id, j]) => {
+    $('#arcade').innerHTML = Arcade.lista(p).map((id) => { const j = Arcade.juego(id);
       const rec = Arcade.record(p, id); const med = Arcade.medalla(id, rec);
       const sinTeclado = j.teclado && matchMedia('(pointer:coarse)').matches; const ok = abierta && !sinTeclado;
       return `<button class="carta-arcade" style="--foto:url('img/fondos/${j.fondo}.webp')" ${ok ? `data-arcade="${id}"` : 'disabled'}>
-        ${j.obj ? `<img class="obj" src="img/iconos/${j.obj}.webp" alt="">` : ''}${j.nuevo && !rec && ok ? '<span class="nuevo">NUEVO</span>' : ''}
+        ${j.obj ? `<img class="obj" src="${Tema.id === 'musica' && MUSICA.arcadeTxt[id] || Arcade.JUEGOS[id].tema === 'musica' || ['karaoke', 'montaje'].includes(id) ? `img/musica/iconos/${j.obj}.webp` : `img/iconos/${j.obj}.webp`}" alt="">` : ''}${j.nuevo && !rec && ok ? '<span class="nuevo">NUEVO</span>' : ''}
         <b>${j.n}</b><small>${!abierta ? 'Se abre al superar tu primera misión de la temporada' : sinTeclado ? 'Necesita un teclado de verdad' : j.d}</small>
         <span class="rec">${rec ? `${Arcade.icMedalla(med)} Récord ${rec.toLocaleString('es')}${j.unidad ? ' ' + j.unidad : ''}` : abierta ? '¡Estrena el marcador!' : ''}</span></button>`;
     }).join('');
@@ -185,11 +198,11 @@ const App = {
         const e = p.misiones[claveMision(m, i)] || 0; const abierta = misionAbierta(p, m, i);
         const sigue = sig && sig.m === m && sig.i === i;
         return `<button class="nodo${abierta ? '' : ' bloq'}${sigue ? ' sigue' : ''}${e ? ' hecha' : ''}" ${abierta ? `data-m="${m.n}" data-i="${i}"` : 'disabled'} title="${ms.ayuda}">
-          <i><img src="img/iconos/${ICONO_MISION[ms.sub || ms.t] || 'partido'}.webp" alt="" loading="lazy"></i><b>${ms.nombre}</b><span>${'⭐'.repeat(e)}<s>${'⭐'.repeat(3 - e)}</s></span></button>`;
+          <i><img src="${Tema.img(`img/iconos/${ICONO_MISION[ms.sub || ms.t] || 'partido'}.webp`)}" alt="" loading="lazy"></i><b>${ms.nombre}</b><span>${'⭐'.repeat(e)}<s>${'⭐'.repeat(3 - e)}</s></span></button>`;
       }).join('')}</div>`;
       return `<article class="competicion ${estado}" id="c-${m.id}"><header><span class="escudo"><img src="img/trofeos/m${m.n + 1}.webp" alt="" loading="lazy"></span>
-        <div><h3>${m.n + 1}. ${m.nombre}</h3><small>${teclas ? 'Teclas: ' + teclas + ' · ' : ''}Rival: ${m.rival}</small></div>
-        ${estado === 'ganado' ? '<span class="chip">🏆 Ganada</span>' : ''}${estado !== 'cerrado' ? `<button class="sec mini" data-charla="${m.id}" title="Ver la charla del míster">🎬</button>` : ''}</header>${nodos}</article>`;
+        <div><h3>${m.n + 1}. ${m.nombre}</h3><small>${teclas ? 'Teclas: ' + teclas + ' · ' : ''}${Tema.t('rival', 'Rival')}: ${m.rival}</small></div>
+        ${estado === 'ganado' ? `<span class="chip">${Tema.t('ganada', '🏆 Ganada')}</span>` : ''}${estado !== 'cerrado' ? `<button class="sec mini" data-charla="${m.id}" title="${Tema.t('charlaMister', 'Ver la charla del míster')}">🎬</button>` : ''}</header>${nodos}</article>`;
     }).join('');
     $('#temporada').querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => this.lanzar(MODULOS[+b.dataset.m], +b.dataset.i)));
     $('#temporada').querySelectorAll('[data-charla]').forEach((b) => (b.onclick = () => this.video(b.dataset.charla, () => this.ir('menu'))));
@@ -210,9 +223,9 @@ const App = {
   video(id, luego) {
     this.luegoVideo = luego; this.ir('video');
     const m = MODULOS.find((x) => x.id === id);
-    $('#v-charla').innerHTML = `<div class="foto-mister"><img src="img/mister.webp" alt="" onerror="this.remove()"></div><p>${m ? m.charla : CHARLAS_EXTRA[id]}</p>`;
+    $('#v-charla').innerHTML = `<div class="foto-mister"><img src="${Tema.img('img/mister.webp')}" alt="" onerror="this.remove()"></div><p>${m ? m.charla : CHARLAS_EXTRA[id]}</p>`;
     $('#v-charla').hidden = true; $('#v-saltar').classList.remove('late');
-    const v = $('#v-video'); v.hidden = false; v.controls = true; v.src = `video/${id}.mp4?v=1`; v.play().catch(() => {});
+    const v = $('#v-video'); v.hidden = false; v.controls = true; v.src = Tema.video(id); v.play().catch(() => {});
     if (this.perfil && !this.perfil.vistos.includes(id)) { this.perfil.vistos.push(id); Datos.guardar(); }
   },
   sinVideo() { $('#v-video').hidden = true; $('#v-charla').hidden = false; },
@@ -246,7 +259,7 @@ const App = {
   libre() {
     const p = this.perfil; const g = Generador.libre(p); this.actual = null; this.ir('teclear'); this.inicioJuego = Date.now();
     const n = Math.min(moduloActual(p), MODULOS.length - 1);
-    Teclear.empezar({ tipo: 'entreno', titulo: `🎯 Entreno libre · hoy toca: ${g.foco.join(' ').toUpperCase()}`, lineas: [g.texto], pista: true, disponibles: permitidasHasta(n).letras });
+    Teclear.empezar({ tipo: 'entreno', titulo: `${Tema.t('libreTitulo', '🎯 Entreno libre · hoy toca')}: ${g.foco.join(' ').toUpperCase()}`, lineas: [g.texto], pista: true, disponibles: permitidasHasta(n).letras });
   },
 
   // ---------- Fin de un juego: estrellas, premios y pantalla de resultado ----------
@@ -318,13 +331,13 @@ const App = {
     // Pantalla
     const titulos = r.tipo === 'arcade'
       ? { 0: '¡Buen intento!', 1: '¡Medalla de bronce!', 2: '¡Medalla de plata!', 3: '¡Medalla de oro!' }
-      : { 0: r.tipo === 'partido' ? 'Hoy ganó el rival' : 'Casi, casi…', 1: '¡Superada!', 2: '¡Muy bien jugado!', 3: '¡Partidazo!' };
+      : { 0: r.tipo === 'partido' ? Tema.t('tDerrota', 'Hoy ganó el rival') : 'Casi, casi…', 1: '¡Superada!', 2: Tema.t('tBien', '¡Muy bien jugado!'), 3: Tema.t('tPerfecto', '¡Partidazo!') };
     let cifras = '';
-    if (r.tipo === 'arcade') cifras = `<div class="cifra"><b>${r.puntos.toLocaleString('es')}</b><small>${Arcade.JUEGOS[r.juego].unidad || 'puntos'}</small></div><div class="cifra"><b>${(+p.arcade[r.juego]).toLocaleString('es')}</b><small>tu récord</small></div><div class="cifra"><b>${r.aciertos}</b><small>${{ regate: 'regates', escuadras: 'dianas', minuto: 'palabras', contra: 'palabras', var: 'decisiones' }[r.juego]}</small></div><div class="cifra"><b>x${r.mult}</b><small>mejor multiplicador</small></div>`;
+    if (r.tipo === 'arcade') cifras = `<div class="cifra"><b>${r.puntos.toLocaleString('es')}</b><small>${Arcade.JUEGOS[r.juego].unidad || 'puntos'}</small></div><div class="cifra"><b>${(+p.arcade[r.juego]).toLocaleString('es')}</b><small>tu récord</small></div><div class="cifra"><b>${r.aciertos}</b><small>${{ regate: 'regates', escuadras: 'dianas', minuto: 'palabras', contra: 'palabras', var: Tema.id === 'musica' ? 'ajustes' : 'decisiones', karaoke: 'versos', montaje: 'piezas montadas' }[r.juego]}</small></div><div class="cifra"><b>x${r.mult}</b><small>mejor multiplicador</small></div>`;
     else if (r.tipo === 'escuela') cifras = `<div class="cifra"><b>${r.pasos}</b><small>pasos superados</small></div><div class="cifra"><b>${r.fallos}</b><small>teclas equivocadas</small></div><div class="cifra"><b>${Academia.hechas(p)}/${LECCIONES.length}</b><small>lecciones</small></div>`;
-    else if (r.tipo === 'penaltis') cifras = `<div class="cifra"><b>${r.goles}/${r.tiros}</b><small>goles</small></div><div class="cifra"><b>${r.prec}%</b><small>acierto</small></div>`;
-    else if (r.tipo === 'portero') cifras = `<div class="cifra"><b>${r.paradas}</b><small>paradas</small></div><div class="cifra"><b>${r.errores}</b><small>teclas falladas</small></div>`;
-    else cifras = (r.tipo === 'partido' ? `<div class="cifra"><b>${r.goles} – ${r.contra}</b><small>resultado</small></div>` : '') +
+    else if (r.tipo === 'penaltis') cifras = `<div class="cifra"><b>${r.goles}/${r.tiros}</b><small>${Tema.t('golesNombre', 'goles')}</small></div><div class="cifra"><b>${r.prec}%</b><small>acierto</small></div>`;
+    else if (r.tipo === 'portero') cifras = `<div class="cifra"><b>${r.paradas}</b><small>${Tema.t('paradas', 'paradas')}</small></div><div class="cifra"><b>${r.errores}</b><small>teclas falladas</small></div>`;
+    else cifras = (r.tipo === 'partido' ? `<div class="cifra"><b>${r.goles} – ${r.contra}</b><small>${Tema.t('resultado', 'resultado')}</small></div>` : '') +
       `<div class="cifra"><b>${r.ppm}</b><small>pulsaciones/min</small></div><div class="cifra"><b>${r.prec}%</b><small>acierto</small></div>` +
       (r.tipo !== 'partido' ? `<div class="cifra"><b>${r.combo}</b><small>mejor racha</small></div>` : '');
     const flojas = r.falladas ? Object.entries(r.falladas).sort((x, y) => y[1] - x[1]).slice(0, 4).filter(([k]) => k !== ' ') : [];
@@ -335,21 +348,21 @@ const App = {
     const t = r.tipo === 'arcade' ? Arcade.medallas(r.juego) : null;
     const cabeza = r.tipo === 'arcade'
       ? `${r.recordNuevo ? `<div class="sello-record">${r.recordAntes ? '¡NUEVO RÉCORD!' : '¡Primer récord!'}</div>` : ''}<h2>${titulos[e]}</h2>
-         <div class="medalla-grande">${e ? Arcade.icMedalla(e) : '⚽'}</div><p class="ayuda">${e < 3 ? `${['Bronce', 'Plata', 'Oro'][e]} a partir de ${t[e].toLocaleString('es')} ${Arcade.JUEGOS[r.juego].unidad || 'puntos'}` : 'Has llegado al oro. ¿Y si superas tu récord?'}</p>`
+         <div class="medalla-grande">${e ? Arcade.icMedalla(e) : Tema.t('medallaVacia', '⚽')}</div><p class="ayuda">${e < 3 ? `${['Bronce', 'Plata', 'Oro'][e]} a partir de ${t[e].toLocaleString('es')} ${Arcade.JUEGOS[r.juego].unidad || 'puntos'}` : 'Has llegado al oro. ¿Y si superas tu récord?'}</p>`
       : `<h2>${titulos[e]}</h2>${this.estrellas(e)}`;
     $('#resultado').innerHTML = `${cabeza}
       <div class="cifras">${cifras}</div>
-      <div class="dice-mister"><div class="foto-mister"><img src="img/mister.webp" alt="" onerror="this.remove()"></div><p>${frase}${flojas.length ? ` El próximo entreno llevará más <b>${flojas.map(([k]) => esc(k.toUpperCase())).join(', ')}</b>.` : ''}</p></div>
+      <div class="dice-mister"><div class="foto-mister"><img src="${Tema.img('img/mister.webp')}" alt="" onerror="this.remove()"></div><p>${frase}${flojas.length ? ` El próximo entreno llevará más <b>${flojas.map(([k]) => esc(k.toUpperCase())).join(', ')}</b>.` : ''}</p></div>
       <div class="premios">${premios.map((x) => `<span class="chip">${x}</span>`).join('')}</div>
       ${+p.sobres > 0 ? `<div class="botones centro"><button class="sec" onclick="App.abrirSobre()">🎴 Abrir sobre (${+p.sobres})</button></div>` : ''}
-      ${cromo ? `<div class="nuevo-cromo"><small>¡Cromo nuevo!</small>${this.cromo(cromo, true)}</div>` : ''}
+      ${cromo ? `<div class="nuevo-cromo"><small>${Tema.t('nuevoCromo', '¡Cromo nuevo!')}</small>${this.cromo(cromo, true)}</div>` : ''}
       ${nuevos.map((t) => `<div class="nuevo-trofeo"><i>${t.ic}</i><div><b>Trofeo: ${t.n}</b><small>${t.d}</small></div></div>`).join('')}
       ${sube ? `<div class="nuevo-trofeo"><i>📣</i><div><b>¡Subes de categoría!</b><small>Ahora eres ${categoria(p).nombre}</small></div></div>` : ''}
-      ${modDespues > modAntes ? `<div class="nuevo-trofeo oro"><i>🏆</i><div><b>¡Has ganado: ${MODULOS[modAntes].nombre}!</b><small>${final ? 'Temporada completada' : 'Se abre: ' + MODULOS[modDespues].nombre}</small></div></div>` : ''}
+      ${modDespues > modAntes ? `<div class="nuevo-trofeo oro"><i>🏆</i><div><b>${Tema.t('has', '¡Has ganado: {m}!', { m: MODULOS[modAntes].nombre })}</b><small>${final ? Tema.t('completada', 'Temporada completada') : 'Se abre: ' + MODULOS[modDespues].nombre}</small></div></div>` : ''}
       <div class="botones centro">
         <button class="sec" id="r-repetir">↻ Repetir</button>
-        <button class="sec" data-ir="menu">Vestuario</button>
-        ${final ? '<button class="prim" data-enter id="r-sig">🎉 Celebración</button>' : e > 0 && sig && a ? '<button class="prim" data-enter id="r-sig">Siguiente ▶</button>' : `<button class="prim" data-enter id="r-otra">${a ? 'Revancha ▶' : 'Otro entreno ▶'}</button>`}
+        <button class="sec" data-ir="menu">${Tema.t('vestuario', 'Vestuario')}</button>
+        ${final ? `<button class="prim" data-enter id="r-sig">${Tema.t('celebracion', '🎉 Celebración')}</button>` : e > 0 && sig && a ? '<button class="prim" data-enter id="r-sig">Siguiente ▶</button>' : `<button class="prim" data-enter id="r-otra">${a ? 'Revancha ▶' : Tema.t('otraBien', 'Otro entreno ▶')}</button>`}
       </div><p class="atajo">Pulsa Intro para continuar</p>`;
     setTimeout(() => document.querySelectorAll('#resultado .estrellas span.on').forEach((s, i) => { s.style.transitionDelay = i * 0.25 + 's'; s.classList.add('ya'); }), 60);
     if (e > 0) { this.confeti(r.tipo === 'arcade' ? e * 15 : e * 25); if (cromo || nuevos.length) setTimeout(() => Sonido.premio(), 700); }
@@ -370,9 +383,9 @@ const App = {
   cromo(c, tengo) {
     const d = dominio(this.perfil, c.id); const oro = tengo && d >= 0.9; const rz = this.rareza(c);
     const media = tengo ? Math.round(48 + d * 51) : '?';
-    return `<div class="carta ${rz}${tengo ? '' : ' falta'}${oro ? ' oro' : ''}"><div class="retrato" style="--img:url('img/cromos/${c.id === 'ñ' ? 'enye' : c.id}.webp')"></div>
+    return `<div class="carta ${rz}${tengo ? '' : ' falta'}${oro ? ' oro' : ''}"><div class="retrato" style="--img:url('${Tema.img(`img/cromos/${c.id === 'ñ' ? 'enye' : c.id}.webp`)}')"></div>
       <div class="media">${media}<small>${tengo ? c.puesto.slice(0, 3).toUpperCase() : ''}</small></div><div class="letra"><span class="tapa">${esc(c.id)}</span></div>
-      <div class="nombre"><b>${tengo ? c.nombre : '???'}</b><small>${tengo ? c.puesto + (oro ? ' · dorado' : '') : 'Sin conseguir'}</small></div>
+      <div class="nombre"><b>${tengo ? c.nombre : '???'}</b><small>${tengo ? c.puesto + (oro ? ' · dorado' : '') : Tema.t('sinConseguir', 'Sin conseguir')}</small></div>
       <span class="etiqueta-rareza">${{ comun: 'común', rara: 'rara', epica: 'épica', leyenda: 'leyenda' }[rz]}</span></div>`;
   },
   ver_album() {
@@ -384,8 +397,8 @@ const App = {
   darSobre(premios, motivo) { const p = this.perfil; p.sobres = (+p.sobres || 0) + 1; premios.push('🎴 ' + motivo); },
   barraSobres(sel) {
     const p = this.perfil; const n = +p.sobres || 0; const el = $(sel); if (!el) return;
-    el.innerHTML = n ? `<div class="sobres-barra"><img src="img/iconos/sobre.webp" alt=""><div class="txt"><b>${n === 1 ? 'Tienes un sobre' : `Tienes ${n} sobres`} por abrir</b>
-      <small>3 cromos en cada uno. Las teclas difíciles son las cartas más raras.</small></div><button class="prim" onclick="App.abrirSobre()">Abrir ▶</button></div>` : '';
+    el.innerHTML = n ? `<div class="sobres-barra"><img src="${Tema.img('img/iconos/sobre.webp')}" alt=""><div class="txt"><b>${n === 1 ? Tema.t('unSobre', 'Tienes un sobre') : Tema.t('variosSobres', 'Tienes {n} sobres', { n })} por abrir</b>
+      <small>${Tema.t('sobreDesc', '3 cromos en cada uno. Las teclas difíciles son las cartas más raras.')}</small></div><button class="prim" onclick="App.abrirSobre()">Abrir ▶</button></div>` : '';
     const b = document.querySelector('.accesos [data-ir="album"]'); if (b) { const c = b.querySelector('.cuenta-sobres'); if (c) c.remove(); if (n) b.insertAdjacentHTML('beforeend', `<span class="cuenta-sobres">${n}</span>`); }
   },
   sacarCarta() {
@@ -404,7 +417,7 @@ const App = {
     const tipo = elegir(tipos);
     if (tipo === 'grito') {
       const fr = frasesPosibles(per).filter((f) => f.length <= (corto ? 32 : 46)); const f = fr.length ? elegir(fr) : elegir(frasesPosibles(per));
-      return { tipo, titulo: 'El grito de la grada', texto: f, ayuda: 'Escribe la frase que canta la grada para abrir el sobre', premio: 'Sin fallos: una carta mejorada' };
+      return { tipo, titulo: Tema.t('grito', 'El grito de la grada'), texto: f, ayuda: Tema.t('gritoAyuda', 'Escribe la frase que canta la grada para abrir el sobre'), premio: 'Sin fallos: una carta mejorada' };
     }
     if (tipo === 'codigo') {
       const w = palabras(1)[0]; const num = String(10 + azar(89)); const cod = (per.shift ? w.toUpperCase() : w) + '-' + num;
@@ -415,7 +428,7 @@ const App = {
     const texto = ws.join(' ');
     if (tipo === 'reloj') {
       const ms = ([...texto].length * limitar(mediaTiempo(p), 250, 1400) * 2.2 + 2500) * this.modo().tiempo;
-      return { tipo, titulo: 'Contrarreloj del utillero', texto, ms, ayuda: 'Escríbelo antes de que se acabe el tiempo', premio: 'A tiempo y sin fallos: una carta mejorada' };
+      return { tipo, titulo: Tema.t('reloj', 'Contrarreloj del utillero'), texto, ms, ayuda: 'Escríbelo antes de que se acabe el tiempo', premio: 'A tiempo y sin fallos: una carta mejorada' };
     }
     return { tipo, titulo: 'Rasga el sobre', texto, ayuda: 'Cada letra bien escrita rasga un poco más el sobre', premio: 'Sin fallos: una carta mejorada' };
   },
@@ -423,7 +436,7 @@ const App = {
     const p = this.perfil; if (!(+p.sobres > 0)) return;
     const r = this.retoSobre(); const chars = [...r.texto]; let pos = 0; let fallos = 0; let t0 = 0; let reloj = 0; let tarde = false;
     const ap = document.createElement('div'); ap.className = 'apertura'; ap.id = 'apertura';
-    ap.innerHTML = `<div class="rayos"></div><h2>${esc(r.titulo)}</h2><div class="sobre-reto"><img class="sobre" src="img/iconos/sobre.webp" alt=""><i class="rasgo" id="rt-rasgo"></i></div>
+    ap.innerHTML = `<div class="rayos"></div><h2>${esc(r.titulo)}</h2><div class="sobre-reto"><img class="sobre" src="${Tema.img('img/iconos/sobre.webp')}" alt=""><i class="rasgo" id="rt-rasgo"></i></div>
       <div class="reto"><div class="reto-texto" id="rt-texto"></div>${r.ms ? '<div class="reto-reloj"><i id="rt-reloj"></i></div>' : ''}
       <p class="nota" id="rt-nota">${esc(r.ayuda)}</p><small class="reto-premio">⭐ ${esc(r.premio)}</small></div>
       <div class="botones centro" style="position:relative"><button class="sec mini" id="ap-luego">Abrir más tarde</button></div>`;
@@ -468,7 +481,7 @@ const App = {
       s.classList.add('abre'); Sonido.tono(200, 0.6, 'sawtooth', 0.04); Sonido.tono(400, 0.6, 'sawtooth', 0.03, 0.2);
       setTimeout(() => {
         s.closest('.sobre-reto').remove(); ap.querySelectorAll('.nota').forEach((x, k) => { if (k) x.remove(); }); ap.querySelector('.nota').textContent = '';
-        ap.insertAdjacentHTML('beforeend', `<div class="cartas">${cartas.map((c, i) => `<div class="hueco-carta"><div class="giro ${this.rareza(c)}" id="giro-${i}">${this.cromo(c, true)}<div class="dorso">TG</div></div></div>`).join('')}</div>`);
+        ap.insertAdjacentHTML('beforeend', `<div class="cartas">${cartas.map((c, i) => `<div class="hueco-carta"><div class="giro ${this.rareza(c)}" id="giro-${i}">${this.cromo(c, true)}<div class="dorso">${Tema.id === 'musica' ? '♪' : 'TG'}</div></div></div>`).join('')}</div>`);
         cartas.forEach((c, i) => setTimeout(() => {
           const g = $('#giro-' + i); if (!g) return; g.classList.add('vista');
           const rz = this.rareza(c); if (rz === 'leyenda' || rz === 'epica') { Sonido.premio(); this.confeti(rz === 'leyenda' ? 80 : 35); } else Sonido.tono(700 + i * 120, 0.15, 'triangle', 0.07);
@@ -492,17 +505,22 @@ const App = {
   },
   ver_tienda() {
     const p = this.perfil; $('#ti-monedas').textContent = `💰 ${p.monedas}`;
-    ['camiseta', 'balon', 'estadio'].forEach((tipo) => {
-      $('#ti-' + tipo).innerHTML = TIENDA[tipo].map((x) => {
-        const mio = !x.precio || p.compras.includes(tipo + ':' + x.id); const puesto = p[tipo] === x.id;
-        const dibujo = tipo === 'camiseta' ? this.camiseta(x.id, p.dorsal) : tipo === 'balon' ? `<img class="foto" src="img/tienda/balon-${x.id}.webp" alt="" loading="lazy">` : `<span class="estadio-foto" style="--img:url('img/fondos/estadio-${x.id}.webp')"></span>`;
-        return `<button class="articulo${puesto ? ' sel' : ''}" data-t="${tipo}" data-id="${x.id}" ${!mio && p.monedas < x.precio ? 'disabled' : ''}>${dibujo}<b>${x.n}</b>
-          <small>${puesto ? 'Puesto' : mio ? 'Tuyo · usar' : '💰 ' + x.precio}</small></button>`;
-      }).join('');
-    });
-    $('#ti-sobres').innerHTML = `<button class="articulo" id="ti-sobre" ${p.monedas < 120 ? 'disabled' : ''}><img class="foto" src="img/iconos/sobre.webp" alt=""><b>Sobre de 3 cromos</b><small>💰 120</small></button>`;
+    const dibujos = {
+      camiseta: (x) => this.camiseta(x.id, p.dorsal), look: (x) => this.look(x.id),
+      balon: (x) => `<img class="foto" src="img/tienda/balon-${x.id}.webp" alt="" loading="lazy">`, micro: (x) => `<img class="foto" src="img/musica/tienda/micro-${x.id}.webp" alt="" loading="lazy">`,
+      estadio: (x) => `<span class="estadio-foto" style="--img:url('img/fondos/estadio-${x.id}.webp')"></span>`, escenario: (x) => `<span class="estadio-foto" style="--img:url('img/fondos/escenario-${x.id}.webp')"></span>`,
+    };
+    const fila = (tipo) => TIENDA[tipo].map((x) => {
+      const mio = !x.precio || p.compras.includes(tipo + ':' + x.id); const puesto = p[tipo] === x.id;
+      return `<button class="articulo${puesto ? ' sel' : ''}" data-t="${tipo}" data-id="${x.id}" ${!mio && p.monedas < x.precio ? 'disabled' : ''}>${dibujos[tipo](x)}<b>${x.n}</b>
+        <small>${puesto ? 'Puesto' : mio ? 'Tuyo · usar' : '💰 ' + x.precio}</small></button>`;
+    }).join('');
+    const secs = Tema.def().tienda;
+    $('#ti-secciones').innerHTML = secs.slice(0, 2).map(([t, n]) => `<h3>${n}</h3><div class="tienda">${fila(t)}</div>`).join('') +
+      `<h3>${Tema.t('sobresTit', 'Sobres de cromos')}</h3><div class="tienda"><button class="articulo" id="ti-sobre" ${p.monedas < 120 ? 'disabled' : ''}><img class="foto" src="${Tema.img('img/iconos/sobre.webp')}" alt=""><b>${Tema.t('sobreTienda', 'Sobre de 3 cromos')}</b><small>💰 120</small></button></div>` +
+      secs.slice(2).map(([t, n]) => `<h3>${n}</h3><div class="tienda">${fila(t)}</div>`).join('');
     $('#ti-sobre').onclick = () => { if (p.monedas < 120) return; p.monedas -= 120; p.sobres = (+p.sobres || 0) + 1; Datos.guardar(); this.ver_tienda(); this.abrirSobre(); };
-    document.querySelectorAll('#p-tienda .articulo').forEach((b) => (b.onclick = () => {
+    document.querySelectorAll('#p-tienda .articulo[data-t]').forEach((b) => (b.onclick = () => {
       const tipo = b.dataset.t; const x = TIENDA[tipo].find((y) => y.id === b.dataset.id); const cl = tipo + ':' + x.id;
       if (x.precio && !p.compras.includes(cl)) { if (p.monedas < x.precio) return; p.monedas -= x.precio; p.compras.push(cl); Sonido.premio(); this.confeti(20); }
       p[tipo] = x.id; Datos.guardar(); this.aplicar(); this.ver_tienda();
@@ -528,10 +546,10 @@ const App = {
   ver_diploma() {
     const p = this.perfil; if (!p.diploma) return this.ir('menu');
     const f = esc(String(p.diploma.fecha).split('-').reverse().join('/'));
-    $('#diploma').innerHTML = `<div class="orla"><div class="sello">⚽</div><small>TECLAGOL · CURSO DE MECANOGRAFÍA</small><h1>Diploma</h1><p>Se concede a</p><h2>${esc(p.nombre)}</h2>
-      <p>por completar la temporada y escribir al tacto, con los diez dedos y sin mirar el teclado.</p>
+    $('#diploma').innerHTML = `<div class="orla"><div class="sello">${Tema.t('sello', '⚽')}</div><small>${Tema.t('diplomaCurso', 'TECLAGOL · CURSO DE MECANOGRAFÍA')}</small><h1>Diploma</h1><p>Se concede a</p><h2>${esc(p.nombre)}</h2>
+      <p>${Tema.t('diplomaTexto', 'por completar la temporada y escribir al tacto, con los diez dedos y sin mirar el teclado.')}</p>
       <div class="cifras"><div class="cifra"><b>${+p.diploma.ppm || 0}</b><small>pulsaciones por minuto</small></div><div class="cifra"><b>${+p.diploma.prec || 0}%</b><small>de acierto</small></div></div>
-      <div class="pie"><span>${f}</span><span class="firma">Míster Rayo<small>Entrenador</small></span></div></div>`;
+      <div class="pie"><span>${f}</span><span class="firma">${Tema.t('firma', 'Míster Rayo')}<small>${Tema.t('firmaCargo', 'Entrenador')}</small></span></div></div>`;
     this.confeti(60);
   },
 
@@ -539,6 +557,8 @@ const App = {
   ver_ajustes() {
     const p = this.perfil; $('#a-nombre').value = p.nombre; $('#a-sonido').checked = p.sonido; $('#a-voz').checked = p.voz;
     $('#a-modos').innerHTML = MODOS.map((m) => `<button class="${m.id === p.modo ? 'sel' : ''}" data-v="${m.id}"><b>${m.n}</b><small>${m.d}</small></button>`).join('');
+    $('#a-temas').innerHTML = Object.values(TEMAS).map((t) => `<button class="${t.id === p.tema ? 'sel' : ''}" data-v="${t.id}"><b>${t.ic} ${t.n}</b><small>${t.d}</small></button>`).join('');
+    $('#a-temas').querySelectorAll('button').forEach((b) => (b.onclick = () => { p.tema = b.dataset.v; Datos.guardar(); this.aplicar(); this.ver_ajustes(); }));
     $('#a-borrar').hidden = !!Nube.familia(); $('#a-aviso-borrar').hidden = !Nube.familia();
     $('#a-modos').querySelectorAll('button').forEach((b) => (b.onclick = () => { p.modo = b.dataset.v; Datos.guardar(); this.aplicar(); this.ver_ajustes(); }));
   },

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Ilustraciones de fondo de los vídeos del míster (una por charla), con el personaje de arte/mister-ref.png.
 #   bash edades/mecanografia/herramientas/escenas.sh [id ...]     sin argumentos: las que falten
+# OJO (2026-12-07): las arte/*.png actuales son FOTORREALISTAS (míster como img/mister.webp) y las de
+# arte/musica/ (coach Estela) también; se hicieron en Gemini web con las mismas escenas, porque la API
+# estaba en su tope de gasto. Este guion genera el estilo dibujo antiguo: no lo lances sin argumentos
+# encima de las fotos.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 COMUN="Use the exact same character as in the reference image: the same football coach with spiky grey hair, short grey beard, round blue glasses, bright green tracksuit jacket with a big yellow lightning bolt, navy trousers and a whistle. Wide 16:9 children's book illustration in the same modern flat 2D vector cartoon style, bold clean outlines, vibrant colours. Place the coach on the left third of the image, shown from the knees up, looking at the viewer. Keep the right two thirds calmer and less detailed. No text, no letters, no numbers, no logos, no flags of real countries. Scene: "

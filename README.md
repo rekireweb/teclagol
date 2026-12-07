@@ -6,6 +6,9 @@ entrenos, partidos contra un rival, penaltis, cromos, trofeos, tienda y diploma 
 teclado** para quien empieza a usar un ordenador (Intro, flechas, borrar, mayúsculas, copiar y pegar…).
 Vale para niños, adultos y mayores: tres modos de juego y ejercicios que se adaptan a cada alumno.
 
+Al crear el perfil se elige la **temática**: fútbol (la temporada del míster Rayo) o **música** (una academia de
+ídolos pop con la coach Estela: audición, showcase, gira por España, Europa, Asia y América, festivales y estadios).
+
 **Pruébalo:** https://edades.rekire.com/mecanografia/
 
 Hecho por [Rekire](https://rekire.com). El formato (aventura por misiones con vídeos, juegos, algoritmo
@@ -55,8 +58,10 @@ repositorio. Sirven de referencia; para usar el curso no hacen falta.
 | `arcade.js` | **Zona arcade**: Regate infinito, A la escuadra, Minuto 90, Contraataque (contra tu fantasma) y Sala VAR (teclas especiales y atajos), con récord, medallas y multiplicador de combo |
 | `academia.js` | **Escuela de teclado**: 10 lecciones de teclas que no son letras (`LECCIONES`), teclado completo en pantalla y mini editor con cursor |
 | `app.js` | pantallas, vídeos, estrellas, premios, álbum, vitrina, tienda, progreso, diploma |
+| `temas.js` | **temáticas**: registro `TEMAS` (fútbol y música), los textos e imágenes de la de música (`MUSICA`) y `Tema.aplicar()`, que cambia competiciones, misiones, frases, cromos, trofeos y tienda sin tocar el resto del código |
+| `musica.js` | canciones originales (`CANCIONES`), sintetizador `Melodia` y los dos arcade de la música: **Karaoke** y **Monta el escenario** |
 | `palabras.js` | ~600 palabras frecuentes; el generador solo usa las que se pueden teclear con lo ya aprendido |
-| `video/`, `voz/`, `img/` | lo generado: charlas del míster (mp4), sus frases (mp3), su avatar y los fondos fotográficos (`img/fondos/`, uno por estadio de la tienda) |
+| `video/`, `voz/`, `img/` | lo generado: charlas del míster (mp4; las de la coach en `video/musica/`), sus frases (mp3, `voz/musica/`), su avatar y los fondos fotográficos (`img/fondos/`, uno por estadio de la tienda) |
 | `arte/` | ilustraciones fuente (Gemini). No se suben |
 | `video-fuente/` | `charlas.py`: textos de voz, locución ElevenLabs y render con Remotion. No se sube |
 | `herramientas/` | `subir.sh`, `probar.js` y `probar-arcade.js` (Playwright), `imagen.py`, `escenas.sh`, `fondos.py` e `iconos.py` (Gemini + limpiador de fondos). No se suben |
@@ -113,6 +118,26 @@ Las camisetas de la tienda (`TIENDA.camiseta` en `datos.js`) son fotos generadas
 bloque inspirado en los colores de equipos de la liga española, con diseños propios: **sin escudos, nombres de club ni
 patrocinadores**, y con nombres genéricos («Verdiblanca a rayas», «Roja y negra»…).
 
+## Temáticas
+
+`temas.js` guarda cada temática en `TEMAS` con sus secciones de tienda y su lista de arcade. `Tema.aplicar(id)`
+guarda una copia de los datos del fútbol y los sustituye en su sitio, así que el resto del juego no sabe qué
+temática está activa: solo pide textos con `Tema.t()` e imágenes con `Tema.img()` (que lleva a `img/musica/…`).
+Para añadir otra temática basta con un objeto como `MUSICA`, sus imágenes y sus vídeos en `video/<tema>/`.
+El perfil guarda `tema`, y en la música también `look`, `micro` y `escenario` (lo que se compra en el camerino).
+
+**La música.** 10 paradas de gira con su grupo rival, 27 fotocartas de ídolos inventados, vestuario, micrófonos y
+escenarios en la tienda, y la voz de la coach Estela. Dos juegos propios:
+
+- **Karaoke**: cada letra que tecleas toca la siguiente nota de la melodía sobre una base rítmica.
+- **Monta el escenario**: escribe el nombre de cada pieza (focos, pantalla, altavoces…) para colocarla; al
+  completar un escenario hay tiempo extra y bonus.
+
+**Canciones originales.** Las cuatro canciones (*Brillo de neón*, *Gira mundial*, *Ensayo infinito* y *Luces en el
+estadio*) tienen letra y melodía escritas para el juego, en español. No se usan letras ni melodías de canciones
+reales porque tienen derechos de autor; tampoco nombres de artistas, grupos ni marcas. Los ídolos y la coach son
+personas inventadas (fotos generadas).
+
 ## Escuela de teclado
 
 Para quien empieza a usar un ordenador. Va aparte de la temporada (sección propia en el vestuario) y no bloquea nada.
@@ -135,6 +160,7 @@ bash edades/mecanografia/herramientas/subir.sh                       # subir (a�
 node C:/IAS/edades/mecanografia/herramientas/probar.js <url> 390 800 # recorrido de prueba con capturas
 python edades/mecanografia/video-fuente/charlas.py m3                # rehacer un vídeo (ElevenLabs + Remotion)
 BORRADOR=1 FOTOGRAMA=300 python edades/mecanografia/video-fuente/charlas.py m3   # ensayo gratis, un PNG
+python edades/mecanografia/video-fuente/charlas.py --musica m3       # lo mismo con la coach Estela (video/musica/, voz/musica/)
 bash edades/mecanografia/herramientas/escenas.sh m3                  # rehacer una ilustración
 ```
 
@@ -167,7 +193,7 @@ Las familias y su progreso están en `~/teclagol-datos`: no se tocan al subir ni
 ## A tener en cuenta
 
 - Al cambiar un `.js` o el CSS, subir el `?v=` de `index.html`: el hosting los cachea.
-- Las frases de `FRASES_MISTER` (`datos.js`) con voz están duplicadas en `charlas.py` (`FRASES`), en el mismo orden.
+- Las frases de `FRASES_MISTER` (`datos.js`) con voz están duplicadas en `charlas.py` (`FRASES`), en el mismo orden; las de la coach (`MUSICA.mister` en `temas.js`), en `FRASES_MUSICA`.
 - El texto de voz de las charlas deletrea las letras («efe», «jota»); las teclas saltan en el vídeo cuando
   el míster dice esa palabra por última vez, así que la lista de teclas va al final del texto.
 - La composición de Remotion vive en `shared/anuncios/src/Teclagol.jsx` (+ `entrada-teclagol.js`); en `video-fuente/remotion/` hay una copia.

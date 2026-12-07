@@ -45,6 +45,7 @@ const Padres = {
     const h = (Array.isArray(p.historial) ? p.historial : []).map((x) => ({ f: String(x.f).replace(/[^0-9-]/g, ''), ppm: num(x.ppm), prec: num(x.prec) }));
     Object.values(p.dias).forEach((d) => { d.s = num(d.s); });
     p.ppm = num(p.ppm); p.racha = num(p.racha); p.xp = num(p.xp); p.ultimoDia = String(p.ultimoDia || '').replace(/[^0-9-]/g, '');
+    Tema.aplicar(p.tema); const mus = Tema.id === 'musica';
     const act = moduloActual(p); const cat = categoria(p);
     const semana = [0, 1, 2, 3, 4, 5, 6].map((n) => p.dias[this.dia(n)]).filter(Boolean);
     const min7 = Math.round(semana.reduce((a, d) => a + d.s, 0) / 60);
@@ -55,14 +56,14 @@ const Padres = {
     const maxMin = Math.max(10, ...dias14.map((d) => d.min));
     const flojas = Object.keys(p.teclas).filter((k) => p.teclas[k].n >= 8).sort((a, b) => p.teclas[a].p - p.teclas[b].p).slice(0, 5).filter((k) => p.teclas[k].p < 0.9);
     const maxPpm = Math.max(60, ...h.map((x) => x.ppm));
-    const donde = act >= MODULOS.length ? 'Temporada completada' : `Competición ${act + 1} de 10: ${MODULOS[act].nombre}`;
+    const donde = act >= MODULOS.length ? (mus ? 'Gira mundial completada' : 'Temporada completada') : `${mus ? 'Gira: parada' : 'Competición'} ${act + 1} de 10: ${MODULOS[act].nombre}`;
     const seg7 = semana.reduce((a, d) => a + d.s, 0); const tiempo7 = seg7 && seg7 < 60 ? '<1 min' : min7 + ' min';
     let consejo = 'Va a buen ritmo. Lo ideal son 10 o 15 minutos al día.';
     if (!semana.length) consejo = 'No ha entrenado en los últimos 7 días. Un ratito diario funciona mucho mejor que una sesión larga.';
     else if (semana.length <= 2) consejo = `Ha entrenado ${semana.length} día${semana.length > 1 ? 's' : ''} esta semana. La constancia es lo que más ayuda: mejor poco cada día.`;
     else if (prec && prec < 88) consejo = 'Va rápido pero falla bastante. Anímale a ir más despacio y sin mirar el teclado: primero precisión, luego velocidad.';
     return `<article class="tarjeta padre">
-      <header><span class="dorsal" style="background:${cam.c[0]};color:${cam.c[1]}">${esc(p.dorsal)}</span>
+      <header>${mus ? '<span class="dorsal" style="background:#7c3aed;color:#fff">🎤</span>' : `<span class="dorsal" style="background:${cam.c[0]};color:${cam.c[1]}">${esc(p.dorsal)}</span>`}
         <div><h3>${esc(p.nombre)}</h3><small><b>${esc(donde)}</b> · ${cat.nombre} · modo ${esc((MODOS.find((m) => m.id === p.modo) || MODOS[1]).n)} · último entreno: ${this.fecha(p.ultimoDia)}</small></div>
         ${p.diploma ? `<span class="chip">📜 Diploma: ${esc(p.diploma.ppm)} puls/min</span>` : ''}</header>
       <p class="consejo">💡 ${consejo}</p>
