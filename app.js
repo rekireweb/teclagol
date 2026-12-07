@@ -6,7 +6,9 @@ const CHARLAS_EXTRA = {
   escuela: 'Antes de la temporada, pasa por la escuela de teclado. Aquí aprendes las teclas especiales: Intro para confirmar, la barra de espacio, las de borrar y las flechas para moverte. También los números, los signos y los atajos de los cracks: copiar, pegar y deshacer.',
   campeon: '¡Campeones! Has ganado la temporada entera y ya escribes con los diez dedos sin mirar el teclado. Estoy muy orgulloso de ti. El diploma es tuyo: te lo has ganado tecla a tecla.',
 };
-let nCamiseta = 0;
+// Objeto realista de cada tipo de misión (img/iconos) y tecla que se dibuja en cada lección de la escuela
+const ICONO_MISION = { nuevas: 'calentamiento', palabras: 'rondo', adaptado: 'adaptado', penaltis: 'penaltis', portero: 'portero', partido: 'partido', examen: 'examen' };
+const TAPAS = { espacio: '⏎', flechas: '← →', borrar: '⌫', mayus: '⇧', numeros: '1 2 3', signos: '¿ @', tab: 'Tab', inicio: 'Inicio', copiar: 'Ctrl C', deshacer: 'Ctrl Z' };
 
 const App = {
   perfil: null, actual: null, pantalla: '', borrador: null,
@@ -21,7 +23,7 @@ const App = {
       if (b.dataset.accion === 'libre') this.libre();
     });
     document.addEventListener('keydown', (e) => {
-      if (Entrada.fn || e.key !== 'Enter' || /INPUT|BUTTON/.test(e.target.tagName)) return;
+      if (Entrada.fn || e.key !== 'Enter' || /INPUT|BUTTON/.test(e.target.tagName) || document.getElementById('apertura')) return;
       const b = document.querySelector('#modal:not([hidden]) [data-enter]') || document.querySelector('.pantalla.activa [data-enter]');
       if (b) { e.preventDefault(); b.click(); }
     });
@@ -41,6 +43,7 @@ const App = {
   },
   ir(nombre) {
     Teclear.parar(); Penaltis.parar(); Portero.parar(); Academia.parar(); Arcade.parar(); Sonido.callar();
+    const ap = document.getElementById('apertura'); if (ap) ap.remove();
     if (nombre !== 'resultado' && nombre !== 'diploma') $('#confeti').innerHTML = '';
     const v = $('#v-video'); if (nombre !== 'video') { v.pause(); }
     if (nombre !== 'perfiles' && nombre !== 'nuevo' && !this.perfil) nombre = 'perfiles';
@@ -59,16 +62,10 @@ const App = {
 
   // ---------- Piezas ----------
   camiseta(idCam, dorsal) {
-    const c = TIENDA.camiseta.find((x) => x.id === idCam) || TIENDA.camiseta[0]; const id = 'cm' + nCamiseta++;
-    const [a, b] = c.c; let dibujo = '';
-    if (c.e === 'rayas') dibujo = [14, 38, 62, 86].map((x) => `<rect x="${x}" width="12" height="100" fill="${b}"/>`).join('');
-    if (c.e === 'aros') dibujo = [22, 46, 70].map((y) => `<rect y="${y}" width="100" height="12" fill="${b}"/>`).join('');
-    if (c.e === 'franja') dibujo = `<path d="M-10 70 L70 -10 L95 -10 L-10 95Z" fill="${b}"/>`;
-    const tinta = c.e === 'lisa' ? b : '#fff';
-    return `<svg class="camiseta" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><path d="M30 8 10 20 2 42 18 50 24 40V94H76V40L82 50 98 42 90 20 70 8Q50 24 30 8Z"/></clipPath></defs>
-      <g clip-path="url(#${id})"><rect width="100" height="100" fill="${a}"/>${dibujo}</g>
-      <path d="M30 8 10 20 2 42 18 50 24 40V94H76V40L82 50 98 42 90 20 70 8Q50 24 30 8Z" fill="none" stroke="#1b2a1b" stroke-width="3" stroke-linejoin="round"/>
-      <text x="50" y="72" text-anchor="middle" font-family="Lilita One,Nunito,sans-serif" font-size="34" fill="${tinta}" stroke="#1b2a1b" stroke-width="${c.e === 'lisa' ? 0 : 5}" paint-order="stroke">${esc(dorsal)}</text></svg>`;
+    // Foto de la camiseta (img/tienda) con el dorsal encima; tinta oscura en las camisetas claras
+    const c = TIENDA.camiseta.find((x) => x.id === idCam) || TIENDA.camiseta[0];
+    const tinta = ['blanquiazul', 'franja', 'amarilla', 'oro'].includes(c.id) ? '#14213d' : '#fff';
+    return `<span class="camiseta foto" style="--img:url('img/tienda/camiseta-${c.id}.webp');--tinta:${tinta}" aria-hidden="true">${dorsal !== '' && dorsal != null ? `<b>${esc(dorsal)}</b>` : ''}</span>`;
   },
   estrellas(n) { return `<div class="estrellas">${[1, 2, 3].map((i) => `<span class="${i <= n ? 'on' : ''}">⭐</span>`).join('')}</div>`; },
   mister(clave) {
@@ -153,7 +150,7 @@ const App = {
       <div class="chips"><span class="chip" title="Días seguidos entrenando">🔥 ${+p.racha || 0}</span><span class="chip" title="Estrellas">⭐ ${contarEstrellas(p)}</span><span class="chip" title="Monedas">💰 ${+p.monedas || 0}</span></div>`;
     const sig = siguienteMision(p);
     const saludo = p.ultimoDia === hoy() ? '¡Buen trabajo hoy! ¿Otra misión?' : (p.racha > 1 && p.ultimoDia === ayer() ? `Llevas ${p.racha} días seguidos. ¡Hoy no se rompe la racha!` : elegir(FRASES_MISTER.hola));
-    $('#mister').innerHTML = `<div class="foto-mister"><img src="img/mister.png" alt="" onerror="this.remove()"></div><div class="bocadillo"><p>${saludo}</p>
+    $('#mister').innerHTML = `<div class="foto-mister"><img src="img/mister.webp" alt="" onerror="this.remove()"></div><div class="bocadillo"><p>${saludo}</p>
       ${sig ? `<button class="prim grande" data-enter id="continuar">${sig.m.misiones[sig.i].icono} ${sig.m.nombre}: ${sig.m.misiones[sig.i].nombre} ▶</button>` : '<button class="prim grande" data-ir="diploma">📜 Ver mi diploma</button>'}</div>`;
     if (sig) $('#continuar').onclick = () => this.lanzar(sig.m, sig.i);
     const d = p.diaria;
@@ -166,14 +163,17 @@ const App = {
       ${sigEsc ? '' : '<span class="chip">🏆 Completada</span>'}<button class="sec mini" data-charla="escuela" title="Ver la charla del míster">🎬</button></header>
       <div class="nodos">${LECCIONES.map((l, i) => { const e = p.academia[l.id] || 0; const abierta = Academia.abierta(p, i);
         return `<button class="nodo${abierta ? '' : ' bloq'}${e ? ' hecha' : ''}${sigEsc === l && !contarMisiones(p) ? ' sigue' : ''}" ${abierta ? `data-l="${i}"` : 'disabled'}>
-          <i>${abierta ? l.icono : '🔒'}</i><b>${l.nombre}</b><span>${'⭐'.repeat(e)}<s>${'⭐'.repeat(3 - e)}</s></span></button>`; }).join('')}</div></article>`;
+          <i>${abierta ? `<span class="tapa">${TAPAS[l.id] || l.icono}</span>` : '🔒'}</i><b>${l.nombre}</b><span>${'⭐'.repeat(e)}<s>${'⭐'.repeat(3 - e)}</s></span></button>`; }).join('')}</div></article>`;
     const abierta = Arcade.abierta(p);
     $('#arcade').innerHTML = Object.entries(Arcade.JUEGOS).map(([id, j]) => {
       const rec = Arcade.record(p, id); const med = Arcade.medalla(id, rec);
-      return `<button class="carta-arcade" style="--foto:url('img/fondos/${j.fondo}.webp')" ${abierta ? `data-arcade="${id}"` : 'disabled'}>
-        <span class="ic">${abierta ? j.ic : '🔒'}</span><b>${j.n}</b><small>${abierta ? j.d : 'Se abre al superar tu primera misión de la temporada'}</small>
-        <span class="rec">${rec ? `${Arcade.icMedalla(med)} Récord ${rec.toLocaleString('es')}` : abierta ? '¡Estrena el marcador!' : ''}</span></button>`;
+      const sinTeclado = j.teclado && matchMedia('(pointer:coarse)').matches; const ok = abierta && !sinTeclado;
+      return `<button class="carta-arcade" style="--foto:url('img/fondos/${j.fondo}.webp')" ${ok ? `data-arcade="${id}"` : 'disabled'}>
+        ${j.obj ? `<img class="obj" src="img/iconos/${j.obj}.webp" alt="">` : ''}${j.nuevo && !rec && ok ? '<span class="nuevo">NUEVO</span>' : ''}
+        <b>${j.n}</b><small>${!abierta ? 'Se abre al superar tu primera misión de la temporada' : sinTeclado ? 'Necesita un teclado de verdad' : j.d}</small>
+        <span class="rec">${rec ? `${Arcade.icMedalla(med)} Récord ${rec.toLocaleString('es')}${j.unidad ? ' ' + j.unidad : ''}` : abierta ? '¡Estrena el marcador!' : ''}</span></button>`;
     }).join('');
+    this.barraSobres('#sobres');
     $('#arcade').querySelectorAll('[data-arcade]').forEach((b) => (b.onclick = () => Arcade.empezar(b.dataset.arcade)));
     $('#escuela').querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => this.leccion(+b.dataset.l)));
     $('#escuela').querySelectorAll('[data-charla]').forEach((b) => (b.onclick = () => this.video('escuela', () => this.ir('menu'))));
@@ -185,9 +185,9 @@ const App = {
         const e = p.misiones[claveMision(m, i)] || 0; const abierta = misionAbierta(p, m, i);
         const sigue = sig && sig.m === m && sig.i === i;
         return `<button class="nodo${abierta ? '' : ' bloq'}${sigue ? ' sigue' : ''}${e ? ' hecha' : ''}" ${abierta ? `data-m="${m.n}" data-i="${i}"` : 'disabled'} title="${ms.ayuda}">
-          <i>${abierta ? ms.icono : '🔒'}</i><b>${ms.nombre}</b><span>${'⭐'.repeat(e)}<s>${'⭐'.repeat(3 - e)}</s></span></button>`;
+          <i><img src="img/iconos/${ICONO_MISION[ms.sub || ms.t] || 'partido'}.webp" alt="" loading="lazy"></i><b>${ms.nombre}</b><span>${'⭐'.repeat(e)}<s>${'⭐'.repeat(3 - e)}</s></span></button>`;
       }).join('')}</div>`;
-      return `<article class="competicion ${estado}" id="c-${m.id}"><header><span class="escudo">${estado === 'cerrado' ? '🔒' : m.icono}</span>
+      return `<article class="competicion ${estado}" id="c-${m.id}"><header><span class="escudo"><img src="img/trofeos/m${m.n + 1}.webp" alt="" loading="lazy"></span>
         <div><h3>${m.n + 1}. ${m.nombre}</h3><small>${teclas ? 'Teclas: ' + teclas + ' · ' : ''}Rival: ${m.rival}</small></div>
         ${estado === 'ganado' ? '<span class="chip">🏆 Ganada</span>' : ''}${estado !== 'cerrado' ? `<button class="sec mini" data-charla="${m.id}" title="Ver la charla del míster">🎬</button>` : ''}</header>${nodos}</article>`;
     }).join('');
@@ -210,7 +210,7 @@ const App = {
   video(id, luego) {
     this.luegoVideo = luego; this.ir('video');
     const m = MODULOS.find((x) => x.id === id);
-    $('#v-charla').innerHTML = `<div class="foto-mister"><img src="img/mister.png" alt="" onerror="this.remove()"></div><p>${m ? m.charla : CHARLAS_EXTRA[id]}</p>`;
+    $('#v-charla').innerHTML = `<div class="foto-mister"><img src="img/mister.webp" alt="" onerror="this.remove()"></div><p>${m ? m.charla : CHARLAS_EXTRA[id]}</p>`;
     $('#v-charla').hidden = true; $('#v-saltar').classList.remove('late');
     const v = $('#v-video'); v.hidden = false; v.controls = true; v.src = `video/${id}.mp4?v=1`; v.play().catch(() => {});
     if (this.perfil && !this.perfil.vistos.includes(id)) { this.perfil.vistos.push(id); Datos.guardar(); }
@@ -271,6 +271,7 @@ const App = {
     let monedas = e * 10; let primera = false;
     if (a) {
       const k = claveMision(a.m, a.i); primera = !(p.misiones[k] > 0) && e > 0;
+      if (e === 3 && (p.misiones[k] || 0) < 3) this.darSobre(premios, 'Sobre por las 3 estrellas');
       if (e > (p.misiones[k] || 0)) p.misiones[k] = e;
       if (e === 0) p.derrotas[k] = (p.derrotas[k] || 0) + 1;
       if (primera) monedas += 15;
@@ -295,8 +296,10 @@ const App = {
       if (d.tipo === 'misiones' && a && e > 0) d.prog++;
       if (d.tipo === 'pulsaciones') d.prog += r.chars;
       if (d.tipo === 'precision' && r.tipo === 'entreno' && r.prec >= 95) d.prog = 1;
-      if (d.prog >= d.meta) { d.hecha = true; monedas += 40; premios.push('📋 Reto del día'); }
+      if (d.prog >= d.meta) { d.hecha = true; monedas += 40; premios.push('📋 Reto del día'); this.darSobre(premios, 'Sobre del reto'); }
     }
+    if (p.sobreDia !== hoy()) { p.sobreDia = hoy(); this.darSobre(premios, 'Sobre del día'); }
+    if (r.tipo === 'arcade' && e === 3) this.darSobre(premios, 'Sobre por el oro');
     // Cromo
     let cromo = null;
     if (a && e > 0 && (primera || Math.random() < 0.3)) {
@@ -317,7 +320,7 @@ const App = {
       ? { 0: '¡Buen intento!', 1: '¡Medalla de bronce!', 2: '¡Medalla de plata!', 3: '¡Medalla de oro!' }
       : { 0: r.tipo === 'partido' ? 'Hoy ganó el rival' : 'Casi, casi…', 1: '¡Superada!', 2: '¡Muy bien jugado!', 3: '¡Partidazo!' };
     let cifras = '';
-    if (r.tipo === 'arcade') cifras = `<div class="cifra"><b>${r.puntos.toLocaleString('es')}</b><small>puntos</small></div><div class="cifra"><b>${(+p.arcade[r.juego]).toLocaleString('es')}</b><small>tu récord</small></div><div class="cifra"><b>${r.aciertos}</b><small>${{ regate: 'regates', escuadras: 'dianas', minuto: 'palabras' }[r.juego]}</small></div><div class="cifra"><b>x${r.mult}</b><small>mejor multiplicador</small></div>`;
+    if (r.tipo === 'arcade') cifras = `<div class="cifra"><b>${r.puntos.toLocaleString('es')}</b><small>${Arcade.JUEGOS[r.juego].unidad || 'puntos'}</small></div><div class="cifra"><b>${(+p.arcade[r.juego]).toLocaleString('es')}</b><small>tu récord</small></div><div class="cifra"><b>${r.aciertos}</b><small>${{ regate: 'regates', escuadras: 'dianas', minuto: 'palabras', contra: 'palabras', var: 'decisiones' }[r.juego]}</small></div><div class="cifra"><b>x${r.mult}</b><small>mejor multiplicador</small></div>`;
     else if (r.tipo === 'escuela') cifras = `<div class="cifra"><b>${r.pasos}</b><small>pasos superados</small></div><div class="cifra"><b>${r.fallos}</b><small>teclas equivocadas</small></div><div class="cifra"><b>${Academia.hechas(p)}/${LECCIONES.length}</b><small>lecciones</small></div>`;
     else if (r.tipo === 'penaltis') cifras = `<div class="cifra"><b>${r.goles}/${r.tiros}</b><small>goles</small></div><div class="cifra"><b>${r.prec}%</b><small>acierto</small></div>`;
     else if (r.tipo === 'portero') cifras = `<div class="cifra"><b>${r.paradas}</b><small>paradas</small></div><div class="cifra"><b>${r.errores}</b><small>teclas falladas</small></div>`;
@@ -332,12 +335,13 @@ const App = {
     const t = r.tipo === 'arcade' ? Arcade.medallas(r.juego) : null;
     const cabeza = r.tipo === 'arcade'
       ? `${r.recordNuevo ? `<div class="sello-record">${r.recordAntes ? '¡NUEVO RÉCORD!' : '¡Primer récord!'}</div>` : ''}<h2>${titulos[e]}</h2>
-         <div class="medalla-grande">${e ? Arcade.icMedalla(e) : '⚽'}</div><p class="ayuda">${e < 3 ? `${['Bronce', 'Plata', 'Oro'][e]} a partir de ${t[e].toLocaleString('es')} puntos` : 'Has llegado al oro. ¿Y si superas tu récord?'}</p>`
+         <div class="medalla-grande">${e ? Arcade.icMedalla(e) : '⚽'}</div><p class="ayuda">${e < 3 ? `${['Bronce', 'Plata', 'Oro'][e]} a partir de ${t[e].toLocaleString('es')} ${Arcade.JUEGOS[r.juego].unidad || 'puntos'}` : 'Has llegado al oro. ¿Y si superas tu récord?'}</p>`
       : `<h2>${titulos[e]}</h2>${this.estrellas(e)}`;
     $('#resultado').innerHTML = `${cabeza}
       <div class="cifras">${cifras}</div>
-      <div class="dice-mister"><div class="foto-mister"><img src="img/mister.png" alt="" onerror="this.remove()"></div><p>${frase}${flojas.length ? ` El próximo entreno llevará más <b>${flojas.map(([k]) => esc(k.toUpperCase())).join(', ')}</b>.` : ''}</p></div>
+      <div class="dice-mister"><div class="foto-mister"><img src="img/mister.webp" alt="" onerror="this.remove()"></div><p>${frase}${flojas.length ? ` El próximo entreno llevará más <b>${flojas.map(([k]) => esc(k.toUpperCase())).join(', ')}</b>.` : ''}</p></div>
       <div class="premios">${premios.map((x) => `<span class="chip">${x}</span>`).join('')}</div>
+      ${+p.sobres > 0 ? `<div class="botones centro"><button class="sec" onclick="App.abrirSobre()">🎴 Abrir sobre (${+p.sobres})</button></div>` : ''}
       ${cromo ? `<div class="nuevo-cromo"><small>¡Cromo nuevo!</small>${this.cromo(cromo, true)}</div>` : ''}
       ${nuevos.map((t) => `<div class="nuevo-trofeo"><i>${t.ic}</i><div><b>Trofeo: ${t.n}</b><small>${t.d}</small></div></div>`).join('')}
       ${sube ? `<div class="nuevo-trofeo"><i>📣</i><div><b>¡Subes de categoría!</b><small>Ahora eres ${categoria(p).nombre}</small></div></div>` : ''}
@@ -361,14 +365,66 @@ const App = {
   },
 
   // ---------- Álbum, vitrina, tienda ----------
+  rareza(c) { return 'ñwxk'.includes(c.id) ? 'leyenda' : 'zqyjh'.includes(c.id) ? 'epica' : 'vbgfp'.includes(c.id) ? 'rara' : 'comun'; },
+  // Carta de jugador: la media sube con el dominio de su tecla, así que mejorar la tecla mejora la carta
   cromo(c, tengo) {
-    const oro = tengo && dominio(this.perfil, c.id) >= 0.9;
-    return `<div class="cromo${tengo ? '' : ' falta'}${oro ? ' oro' : ''}" style="--h:${c.tono}"><div class="arte"><span>${c.id.toUpperCase()}</span></div>
-      <b>${tengo ? c.nombre : '???'}</b><small>${tengo ? c.puesto + (oro ? ' · dorado' : '') : 'Sin conseguir'}</small></div>`;
+    const d = dominio(this.perfil, c.id); const oro = tengo && d >= 0.9; const rz = this.rareza(c);
+    const media = tengo ? Math.round(48 + d * 51) : '?';
+    return `<div class="carta ${rz}${tengo ? '' : ' falta'}${oro ? ' oro' : ''}"><div class="retrato" style="--img:url('img/cromos/${c.id === 'ñ' ? 'enye' : c.id}.webp')"></div>
+      <div class="media">${media}<small>${tengo ? c.puesto.slice(0, 3).toUpperCase() : ''}</small></div><div class="letra"><span class="tapa">${esc(c.id)}</span></div>
+      <div class="nombre"><b>${tengo ? c.nombre : '???'}</b><small>${tengo ? c.puesto + (oro ? ' · dorado' : '') : 'Sin conseguir'}</small></div>
+      <span class="etiqueta-rareza">${{ comun: 'común', rara: 'rara', epica: 'épica', leyenda: 'leyenda' }[rz]}</span></div>`;
   },
   ver_album() {
     const p = this.perfil; $('#al-cuenta').textContent = `${Object.keys(p.cromos).length} de ${CROMOS.length}`;
+    this.barraSobres('#al-sobres');
     $('#album').innerHTML = CROMOS.map((c) => this.cromo(c, !!p.cromos[c.id])).join('');
+  },
+  // ---------- Sobres de cromos ----------
+  darSobre(premios, motivo) { const p = this.perfil; p.sobres = (+p.sobres || 0) + 1; premios.push('🎴 ' + motivo); },
+  barraSobres(sel) {
+    const p = this.perfil; const n = +p.sobres || 0; const el = $(sel); if (!el) return;
+    el.innerHTML = n ? `<div class="sobres-barra"><img src="img/iconos/sobre.webp" alt=""><div class="txt"><b>${n === 1 ? 'Tienes un sobre' : `Tienes ${n} sobres`} por abrir</b>
+      <small>3 cromos en cada uno. Las teclas difíciles son las cartas más raras.</small></div><button class="prim" onclick="App.abrirSobre()">Abrir ▶</button></div>` : '';
+    const b = document.querySelector('.accesos [data-ir="album"]'); if (b) { const c = b.querySelector('.cuenta-sobres'); if (c) c.remove(); if (n) b.insertAdjacentHTML('beforeend', `<span class="cuenta-sobres">${n}</span>`); }
+  },
+  sacarCarta() {
+    const tiradas = Math.random(); const rz = tiradas < 0.06 ? 'leyenda' : tiradas < 0.2 ? 'epica' : tiradas < 0.5 ? 'rara' : 'comun';
+    const grupo = CROMOS.filter((c) => this.rareza(c) === rz); const faltan = grupo.filter((c) => !this.perfil.cromos[c.id]);
+    return faltan.length && Math.random() < 0.7 ? elegir(faltan) : elegir(grupo);
+  },
+  abrirSobre() {
+    const p = this.perfil; if (!(+p.sobres > 0)) return;
+    p.sobres--; const cartas = [this.sacarCarta(), this.sacarCarta(), this.sacarCarta()];
+    const orden = { comun: 0, rara: 1, epica: 2, leyenda: 3 }; cartas.sort((a, b) => orden[this.rareza(a)] - orden[this.rareza(b)]);
+    let repes = 0; const nuevas = cartas.map((c) => { const nueva = !p.cromos[c.id]; if (nueva) p.cromos[c.id] = 1; else repes++; return nueva; });
+    p.monedas += repes * 15; Datos.guardar();
+    const ap = document.createElement('div'); ap.className = 'apertura'; ap.id = 'apertura';
+    ap.innerHTML = `<div class="rayos"></div><h2>Sobre de cromos</h2><img class="sobre" src="img/iconos/sobre.webp" alt="Abrir el sobre" data-enter>
+      <p class="nota">Pulsa el sobre (o Intro) para abrirlo</p>`;
+    document.body.appendChild(ap); Sonido.tono(300, 0.3, 'sine', 0.05);
+    const abrir = () => {
+      const s = ap.querySelector('.sobre'); if (!s || s.classList.contains('abre')) return;
+      s.classList.add('abre'); Sonido.tono(200, 0.6, 'sawtooth', 0.04); Sonido.tono(400, 0.6, 'sawtooth', 0.03, 0.2);
+      setTimeout(() => {
+        s.remove(); ap.querySelector('.nota').textContent = '';
+        ap.insertAdjacentHTML('beforeend', `<div class="cartas">${cartas.map((c, i) => `<div class="hueco-carta"><div class="giro ${this.rareza(c)}" id="giro-${i}">${this.cromo(c, true)}<div class="dorso">TG</div></div></div>`).join('')}</div>`);
+        cartas.forEach((c, i) => setTimeout(() => {
+          const g = $('#giro-' + i); if (!g) return; g.classList.add('vista');
+          const rz = this.rareza(c); if (rz === 'leyenda' || rz === 'epica') { Sonido.premio(); this.confeti(rz === 'leyenda' ? 80 : 35); } else Sonido.tono(700 + i * 120, 0.15, 'triangle', 0.07);
+          ap.querySelector('.nota').textContent = `${c.nombre}${nuevas[i] ? ' · ¡nuevo!' : ' · repetido, +15 monedas'}`;
+          if (i === cartas.length - 1) setTimeout(() => {
+            ap.insertAdjacentHTML('beforeend', `<div class="botones centro" style="position:relative">${+p.sobres > 0 ? `<button class="prim" id="ap-otro">Abrir otro (${+p.sobres})</button>` : ''}<button class="sec" id="ap-album">Ver el álbum</button><button class="sec" id="ap-cerrar">Seguir</button></div>`);
+            const fuera = () => { ap.remove(); document.removeEventListener('keydown', tecla); };
+            $('#ap-cerrar').onclick = () => { fuera(); if (this.pantalla === 'menu' || this.pantalla === 'album') this.ir(this.pantalla); };
+            $('#ap-album').onclick = () => { fuera(); this.ir('album'); };
+            if ($('#ap-otro')) $('#ap-otro').onclick = () => { fuera(); this.abrirSobre(); };
+          }, 700);
+        }, 500 + i * 900));
+      }, 650);
+    };
+    const tecla = (e) => { if (e.key === 'Enter' && ap.querySelector('.sobre')) { e.preventDefault(); e.stopPropagation(); abrir(); } };
+    ap.querySelector('.sobre').onclick = abrir; document.addEventListener('keydown', tecla);
   },
   ver_trofeos() {
     const p = this.perfil; $('#tr-cuenta').textContent = `${Object.keys(p.trofeos).length} de ${TROFEOS.length}`;
@@ -379,11 +435,13 @@ const App = {
     ['camiseta', 'balon', 'estadio'].forEach((tipo) => {
       $('#ti-' + tipo).innerHTML = TIENDA[tipo].map((x) => {
         const mio = !x.precio || p.compras.includes(tipo + ':' + x.id); const puesto = p[tipo] === x.id;
-        const dibujo = tipo === 'camiseta' ? this.camiseta(x.id, p.dorsal) : tipo === 'balon' ? `<span class="ic">${x.ic}</span>` : `<span class="muestra" style="background:${x.muestra}"></span>`;
+        const dibujo = tipo === 'camiseta' ? this.camiseta(x.id, p.dorsal) : tipo === 'balon' ? `<img class="foto" src="img/tienda/balon-${x.id}.webp" alt="" loading="lazy">` : `<span class="estadio-foto" style="--img:url('img/fondos/estadio-${x.id}.webp')"></span>`;
         return `<button class="articulo${puesto ? ' sel' : ''}" data-t="${tipo}" data-id="${x.id}" ${!mio && p.monedas < x.precio ? 'disabled' : ''}>${dibujo}<b>${x.n}</b>
           <small>${puesto ? 'Puesto' : mio ? 'Tuyo · usar' : '💰 ' + x.precio}</small></button>`;
       }).join('');
     });
+    $('#ti-sobres').innerHTML = `<button class="articulo" id="ti-sobre" ${p.monedas < 120 ? 'disabled' : ''}><img class="foto" src="img/iconos/sobre.webp" alt=""><b>Sobre de 3 cromos</b><small>💰 120</small></button>`;
+    $('#ti-sobre').onclick = () => { if (p.monedas < 120) return; p.monedas -= 120; p.sobres = (+p.sobres || 0) + 1; Datos.guardar(); this.ver_tienda(); this.abrirSobre(); };
     document.querySelectorAll('#p-tienda .articulo').forEach((b) => (b.onclick = () => {
       const tipo = b.dataset.t; const x = TIENDA[tipo].find((y) => y.id === b.dataset.id); const cl = tipo + ':' + x.id;
       if (x.precio && !p.compras.includes(cl)) { if (p.monedas < x.precio) return; p.monedas -= x.precio; p.compras.push(cl); Sonido.premio(); this.confeti(20); }

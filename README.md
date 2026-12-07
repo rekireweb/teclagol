@@ -39,7 +39,7 @@ Sin PHP el juego funciona igual, solo en local. Para probarlo en tu equipo: `pyt
 - Ilustraciones, vídeos y voces (`arte/`, `img/`, `video/`, `voz/`): **CC BY 4.0** (`LICENSE-MEDIA.md`), citando
   «Teclagol, de Rekire (https://rekire.com)».
 - Si lo publicas, agradecemos que mantengas la línea «Hecho por rekire.com» de la pantalla de jugadores.
-- Las voces están generadas con ElevenLabs, las ilustraciones y las fotos de fondo (`img/fondos/`) con Gemini y los vídeos con Remotion.
+- Las voces están generadas con ElevenLabs, las ilustraciones, las fotos de fondo (`img/fondos/`) y los objetos, camisetas, balones, trofeos, cromos y el míster (`img/tienda`, `img/iconos`, `img/trofeos`, `img/cromos`) con Gemini y los vídeos con Remotion.
 
 Las carpetas `herramientas/` y `video-fuente/` son los guiones con los que se prueba, se publica y se generan los
 vídeos en el entorno de Rekire: usan rutas (`C:/IAS/...`), un alias de SSH y claves que no están en este
@@ -52,14 +52,14 @@ repositorio. Sirven de referencia; para usar el curso no hacen falta.
 | `datos.js` | teclado y dedos, las 10 competiciones (`MODULOS`), misiones, frases, cromos, trofeos, tienda, modos |
 | `motor.js` | guardado, estadística por tecla y **generador adaptativo** de ejercicios |
 | `juegos.js` | sonido, entrada de teclado, teclado/manos en pantalla y los juegos: teclear (entreno, partido, examen), penaltis, portero |
-| `arcade.js` | **Zona arcade**: Regate infinito, A la escuadra y Minuto 90, con récord, medallas y multiplicador de combo |
+| `arcade.js` | **Zona arcade**: Regate infinito, A la escuadra, Minuto 90, Contraataque (contra tu fantasma) y Sala VAR (teclas especiales y atajos), con récord, medallas y multiplicador de combo |
 | `academia.js` | **Escuela de teclado**: 10 lecciones de teclas que no son letras (`LECCIONES`), teclado completo en pantalla y mini editor con cursor |
 | `app.js` | pantallas, vídeos, estrellas, premios, álbum, vitrina, tienda, progreso, diploma |
 | `palabras.js` | ~600 palabras frecuentes; el generador solo usa las que se pueden teclear con lo ya aprendido |
 | `video/`, `voz/`, `img/` | lo generado: charlas del míster (mp4), sus frases (mp3), su avatar y los fondos fotográficos (`img/fondos/`, uno por estadio de la tienda) |
 | `arte/` | ilustraciones fuente (Gemini). No se suben |
 | `video-fuente/` | `charlas.py`: textos de voz, locución ElevenLabs y render con Remotion. No se sube |
-| `herramientas/` | `subir.sh`, `probar.js` y `probar-arcade.js` (Playwright), `imagen.py`, `escenas.sh` y `fondos.py` (Gemini). No se suben |
+| `herramientas/` | `subir.sh`, `probar.js` y `probar-arcade.js` (Playwright), `imagen.py`, `escenas.sh`, `fondos.py` e `iconos.py` (Gemini + limpiador de fondos). No se suben |
 
 ## Cómo se adapta al alumno
 
@@ -85,6 +85,21 @@ Comunes: con varios objetivos en pantalla, la primera letra fija el más urgente
 multiplicador x2 (5), x3 (12) y x4 «fiebre» (25); récord por juego (`p.arcade`), medallas de bronce, plata y oro
 (umbral dividido por el factor de tiempo del modo) y monedas con tope de 120 al día (`p.arcadeHoy`) para que no
 sustituya a la temporada. Cuatro trofeos propios. Prueba: `node herramientas/probar-arcade.js <url> <ancho> <alto>`.
+
+- **Contraataque**: carrera contra tu fantasma, que corre a la velocidad de tu récord (la primera vez, al 85 % de tu
+  velocidad). El récord se mide en pulsaciones por minuto.
+- **Sala VAR**: el monitor pide una acción («Copiar», «Borrar la letra de después», «Ir al final de la línea»…) y hay
+  que pulsar su tecla o atajo; las dos primeras veces se ve la tecla, luego se destapa a mitad de tiempo. Empieza con
+  6 acciones y abre una nueva cada 4 aciertos (`Arcade.ACCIONES`). Tres fallos, tarjeta roja. Escucha `keydown` en
+  fase de captura para recibir Intro, flechas o Ctrl+letra; solo con teclado físico.
+
+## Cromos y sobres
+
+Cada letra es un jugador ficticio (`CROMOS`) con carta de foto. La **media** de la carta es `48 + dominio × 51`: sube
+según domines su tecla, y al dominarla (≥ 90 %) la carta brilla. Rareza por dificultad de la tecla: leyenda (ñ w x k),
+épica (z q y j h), rara (v b g f p) y común. **Sobres** de 3 cartas (`p.sobres`): uno al día al terminar la primera
+partida (`p.sobreDia`), otro por el reto del día, por cada oro arcade y por las primeras 3 estrellas de una misión;
+también se compran en la tienda por 120 monedas. Las repetidas dan 15 monedas.
 
 ## Escuela de teclado
 

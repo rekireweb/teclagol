@@ -194,6 +194,7 @@ function limpiar_perfil(array $p): array
         'compras' => $lista($p['compras'] ?? null, '/^[a-z]{1,12}:[a-z0-9]{1,20}$/', 60),
         'vistos' => $lista($p['vistos'] ?? null, '/^[a-z0-9]{1,12}$/', 30),
         'diaria' => $diaria, 'diploma' => $diploma, 'arcade' => (object) $arcade, 'arcadeHoy' => $arcadeHoy,
+        'sobres' => $ent($p['sobres'] ?? 0, 0, 999), 'sobreDia' => $fecha($p['sobreDia'] ?? ''),
     ];
 }
 

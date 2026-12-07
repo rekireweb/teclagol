@@ -4,19 +4,23 @@
 
 const Arcade = {
   JUEGOS: {
-    regate: { n: 'Regate infinito', ic: '🏃', fondo: 'estadio-cesped', medallas: [1500, 4000, 8000],
+    regate: { n: 'Regate infinito', ic: '🏃', fondo: 'estadio-cesped', obj: 'calentamiento', medallas: [1500, 4000, 8000],
       d: 'Los defensas vienen a por ti: teclea su palabra para regatearlos. Cada 10 regates, gol.' },
-    escuadras: { n: 'A la escuadra', ic: '🎯', fondo: 'tirolibre', medallas: [1500, 3500, 6000],
+    escuadras: { n: 'A la escuadra', ic: '🎯', fondo: 'tirolibre', obj: 'adaptado', medallas: [1500, 3500, 6000],
       d: 'Un minuto para clavar balones en las dianas. Las de las esquinas valen el doble.' },
-    minuto: { n: 'Minuto 90', ic: '⏱️', fondo: 'estadio-noche', medallas: [1500, 4000, 8000],
+    minuto: { n: 'Minuto 90', ic: '⏱️', fondo: 'estadio-noche', medallas: [1500, 4000, 8000], obj: 'partido',
       d: 'Cada palabra suma segundos al reloj. Aguanta todo lo que puedas antes del pitido final.' },
+    contra: { n: 'Contraataque', ic: '💨', fondo: 'estadio-cesped', medallas: [40, 80, 130], obj: 'contra', unidad: 'puls/min', nuevo: true,
+      d: 'Carrera contra tu fantasma: tu mejor marca. Escribe la jugada antes de que llegue él a la portería.' },
+    var: { n: 'Sala VAR', ic: '🖥️', fondo: 'estadio-noche', medallas: [1500, 4000, 8000], obj: 'var', teclado: true, nuevo: true,
+      d: 'Revisa la jugada pulsando la tecla o el atajo que pide el monitor: Intro, flechas, borrar, Ctrl+C… Tres fallos y tarjeta roja.' },
   },
   s: null,
 
   // ---------- Utilidades comunes ----------
   abierta(p) { return contarMisiones(p) > 0 || p.inicio > 0; },
   record(p, id) { return +((p.arcade || {})[id] || 0); },
-  medallas(id) { const f = App.modo().tiempo; return this.JUEGOS[id].medallas.map((x) => Math.round(x / f / 50) * 50); },
+  medallas(id) { const f = App.modo().tiempo; return this.JUEGOS[id].medallas.map((x) => (x >= 1000 ? Math.round(x / f / 50) * 50 : Math.round(x / f / 5) * 5)); },
   medalla(id, pts) { const t = this.medallas(id); return pts >= t[2] ? 3 : pts >= t[1] ? 2 : pts >= t[0] ? 1 : 0; },
   icMedalla(n) { return ['', '🥉', '🥈', '🥇'][n] || ''; },
   mult(combo) { return combo >= 25 ? 4 : combo >= 12 ? 3 : combo >= 5 ? 2 : 1; },
@@ -41,6 +45,7 @@ const Arcade = {
     $('#ar-titulo').textContent = `${j.ic} ${j.n}`;
     const z = this.zona(); z.className = 'zona-arcade ' + id; z.innerHTML = ''; z.style.backgroundPositionY = ''; z.style.setProperty('--foto', `url("img/fondos/${j.fondo}.webp")`);
     this[id].preparar(s);
+    if (id === 'var') window.addEventListener('keydown', this.teclaVar, true);
     z.insertAdjacentHTML('beforeend', `<div class="ar-record">Récord <b>${s.record.toLocaleString('es')}</b></div><div id="ar-msg" class="msg-juego"></div>`);
     this.hud();
     Entrada.activar((c) => this.tecla(c));
@@ -106,18 +111,21 @@ const Arcade = {
     $('#ar-puntos').textContent = s.puntos.toLocaleString('es');
     const b = $('#ar-mult'); b.textContent = 'x' + m; b.className = 'mult n' + m + (b.classList.contains('pop') ? ' pop' : '');
     this.zona().classList.toggle('fiebre', m === 4);
-    $('#ar-vidas').textContent = s.vidas != null ? '⚽'.repeat(Math.max(0, s.vidas)) + '·'.repeat(Math.max(0, 3 - s.vidas)) : '';
+    $('#ar-vidas').textContent = s.vidas != null ? (s.id === 'var' ? '🟨'.repeat(Math.max(0, 3 - s.vidas)) || 'Sin tarjetas' : '⚽'.repeat(Math.max(0, s.vidas)) + '·'.repeat(Math.max(0, 3 - s.vidas))) : '';
   },
   fin() {
     const s = this.s; if (!s || !s.jugando) return; s.jugando = false; cancelAnimationFrame(s.raf);
-    Sonido.pito(); $('#ar-msg').innerHTML = `<b class="cuenta">${s.id === 'regate' ? '¡Se acabó!' : '¡Final!'}</b>`;
+    Sonido.pito(); $('#ar-msg').innerHTML = `<b class="cuenta">${{ regate: '¡Se acabó!', var: '¡Tarjeta roja!', contra: s.ganaFantasma ? '¡Fantasma batido!' : '¡Meta!' }[s.id] || '¡Final!'}</b>`;
     setTimeout(() => {
       if (this.s !== s) return; this.parar();
       App.fin({ tipo: 'arcade', juego: s.id, puntos: s.puntos, recordAntes: s.record, chars: s.chars, errores: s.mal, combo: s.maxCombo,
         mult: s.maxMult, aciertos: s.aciertos || 0, prec: s.bien + s.mal ? Math.round((s.bien / (s.bien + s.mal)) * 100) : 100, falladas: s.falladas });
     }, 1300);
   },
-  parar() { if (this.s) { this.s.jugando = false; cancelAnimationFrame(this.s.raf); } this.s = null; Entrada.parar(); },
+  parar() {
+    if (this.s) { this.s.jugando = false; cancelAnimationFrame(this.s.raf); clearTimeout(this.s.espera); }
+    this.s = null; Entrada.parar(); window.removeEventListener('keydown', this.teclaVar, true);
+  },
 
   // ---------- Juego 1: regate infinito ----------
   regate: {
@@ -262,6 +270,120 @@ const Arcade = {
       Arcade.sumar(100, 50, 30, `+${(extra / 1000).toFixed(1)} s`);
       if (s.aciertos % 15 === 0) { Sonido.gol(); App.confeti(25); }
       s.actual = s.siguiente; s.siguiente = Arcade.palabra(true); s.pos = 0; this.pintar(s);
+    },
+  },
+
+  // ---------- Juego 4: contraataque contra tu fantasma ----------
+  contra: {
+    preparar(s) {
+      const p = App.perfil; const largo = limitar(Math.round(p.ppm * 0.4), 40, 150); const ws = [];
+      while (ws.join(' ').length < largo) ws.push(Arcade.palabra(true));
+      s.texto = [...ws.join(' ')]; s.pos = 0; s.ini = 0; s.aciertos = 0;
+      s.fantasma = s.record || Math.max(15, Math.round(p.ppm * 0.85));
+      const rival = p.camiseta === 'blanquiazul' ? 'noche' : 'blanquiazul';
+      Arcade.zona().innerHTML = `<div class="frase-contra" id="ar-frase"></div>
+        <div class="pista"><div class="corredor fantasma" id="ar-fantasma" style="left:6%"><small>${s.record ? 'Tu récord · ' + s.fantasma : 'Fantasma · ' + s.fantasma} puls/min</small>${App.camiseta(rival, '')}</div>
+        <div class="corredor yo" id="ar-yo" style="left:6%">${App.camiseta(p.camiseta, p.dorsal)}</div></div>`;
+      this.pintar(s);
+    },
+    pintar(s) {
+      $('#ar-frase').innerHTML = s.texto.map((c, i) => `<span class="${i < s.pos ? 'hecho' : i === s.pos ? 'actual' : ''}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
+      $('#ar-yo').style.left = 6 + (s.pos / s.texto.length) * 88 + '%';
+    },
+    bucle(s) {
+      if (!s.ini) return;
+      const t = performance.now() - s.ini; const q = Math.min(1, (t / 60000) * s.fantasma / s.texto.length);
+      $('#ar-fantasma').style.left = 6 + q * 88 + '%';
+      if (q >= 1 && !s.avisado) { s.avisado = true; Arcade.flotar('Tu fantasma ya ha llegado', 50, 62, 'mal'); }
+      s.puntos = Math.round(s.pos / Math.max(t / 60000, 0.02)); Arcade.hud();
+    },
+    tecla(s, c) {
+      if (!s.ini) s.ini = performance.now();
+      const esperado = s.texto[s.pos];
+      if (c !== esperado) { Arcade.fallo(esperado); return; }
+      s.pos++; Arcade.acierto(esperado); if (esperado === ' ') s.aciertos++;
+      this.pintar(s);
+      if (s.pos >= s.texto.length) {
+        s.aciertos++; const min = Math.max((performance.now() - s.ini) / 60000, 0.02);
+        s.puntos = Math.round(s.texto.length / min); s.ganaFantasma = s.puntos > s.fantasma;
+        if (s.ganaFantasma) { Sonido.gol(); App.confeti(40); } Arcade.hud(); Arcade.fin();
+      }
+    },
+  },
+
+  // ---------- Juego 5: sala VAR (teclas especiales y atajos) ----------
+  // Cada acción: lo que pide el monitor, las teclas que se dibujan y cómo se reconoce la pulsación.
+  ACCIONES: [
+    { orden: 'Confirmar la decisión', teclas: ['Intro ⏎'], ok: (e) => e.key === 'Enter' },
+    { orden: 'Reanudar el juego', teclas: ['Espacio'], ok: (e) => e.key === ' ' },
+    { orden: 'Borrar la letra de antes', teclas: ['⌫ Retroceso'], ok: (e) => e.key === 'Backspace' },
+    { orden: 'Mover a la izquierda', teclas: ['←'], ok: (e) => e.key === 'ArrowLeft' },
+    { orden: 'Mover a la derecha', teclas: ['→'], ok: (e) => e.key === 'ArrowRight' },
+    { orden: 'Subir', teclas: ['↑'], ok: (e) => e.key === 'ArrowUp' },
+    { orden: 'Bajar', teclas: ['↓'], ok: (e) => e.key === 'ArrowDown' },
+    { orden: 'Borrar la letra de después', teclas: ['Supr'], ok: (e) => e.key === 'Delete' },
+    { orden: 'Saltar a la siguiente casilla', teclas: ['Tab ⇥'], ok: (e) => e.key === 'Tab' && !e.shiftKey },
+    { orden: 'Escribir una A mayúscula', teclas: ['⇧ Mayús', 'A'], ok: (e) => e.key === 'A' },
+    { orden: 'Ir al principio de la línea', teclas: ['Inicio'], ok: (e) => e.key === 'Home' },
+    { orden: 'Ir al final de la línea', teclas: ['Fin'], ok: (e) => e.key === 'End' },
+    { orden: 'Copiar', teclas: ['Ctrl', 'C'], ok: (e) => (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' },
+    { orden: 'Pegar', teclas: ['Ctrl', 'V'], ok: (e) => (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' },
+    { orden: 'Deshacer', teclas: ['Ctrl', 'Z'], ok: (e) => (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' },
+    { orden: 'Seleccionar todo', teclas: ['Ctrl', 'A'], ok: (e) => (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' },
+    { orden: 'Cortar', teclas: ['Ctrl', 'X'], ok: (e) => (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x' },
+    { orden: 'Guardar', teclas: ['Ctrl', 'S'], ok: (e) => (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' },
+    { orden: 'Abrir una pregunta: ¿', teclas: ['⇧ Mayús', '¡ ¿'], ok: (e) => e.key === '¿' },
+    { orden: 'Escribir una arroba: @', teclas: ['Alt Gr', '2'], ok: (e) => e.key === '@' },
+  ],
+  teclaVar(e) {
+    const a = Arcade; const s = a.s;
+    if (!s || s.id !== 'var' || !s.jugando || e.key === 'Escape') return;
+    if (['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'Dead', 'OS'].includes(e.key) || e.repeat) { if (e.key !== 'Dead') e.preventDefault(); return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    a.var.responder(s, e);
+  },
+  var: {
+    preparar(s) {
+      s.vidas = 3; s.aciertos = 0; s.vistas = {}; s.abiertas = 6;
+      Arcade.zona().innerHTML = `<div class="monitor" id="ar-monitor"><div class="rev">● REVISIÓN VAR</div><div class="orden" id="ar-orden">Prepárate</div>
+        <div class="combo-teclas" id="ar-teclas"></div><div class="reloj-var"><i id="ar-rv"></i></div></div>`;
+    },
+    nueva(s) {
+      const lista = Arcade.ACCIONES.slice(0, Math.min(Arcade.ACCIONES.length, s.abiertas));
+      let a; do { a = elegir(lista); } while (lista.length > 1 && a === s.accion);
+      s.accion = a; s.limite = (6000 * App.modo().tiempo) * Math.max(0.42, 1 - s.aciertos * 0.025); s.resta = s.limite; s.libre = false;
+      const vistas = s.vistas[a.orden] || 0;
+      $('#ar-orden').textContent = a.orden;
+      const t = $('#ar-teclas'); t.innerHTML = a.teclas.map((k) => `<span class="tapa">${esc(k)}</span>`).join('<b>+</b>');
+      // Las dos primeras veces se ve la tecla; después se adivina y se destapa a mitad de tiempo
+      t.classList.toggle('oculta', vistas >= 2);
+      $('#ar-monitor').classList.remove('bien', 'mal');
+    },
+    bucle(s, dt) {
+      if (!s.accion) this.nueva(s);
+      if (s.libre) return;
+      s.resta -= dt; $('#ar-rv').style.width = Math.max(0, s.resta / s.limite) * 100 + '%';
+      if (s.resta < s.limite * 0.5) $('#ar-teclas').classList.remove('oculta');
+      if (s.resta <= 0) this.fallar(s, 'Tiempo');
+    },
+    responder(s, e) {
+      if (s.libre || !s.accion) return;
+      const a = s.accion;
+      if (a.ok(e)) {
+        s.libre = true; s.aciertos++; s.vistas[a.orden] = (s.vistas[a.orden] || 0) + 1; s.chars++;
+        if (s.aciertos % 4 === 0 && s.abiertas < Arcade.ACCIONES.length) { s.abiertas++; Arcade.flotar('Nueva jugada: ' + Arcade.ACCIONES[s.abiertas - 1].orden, 50, 86); }
+        s.bien++; s.combo++; s.maxCombo = Math.max(s.maxCombo, s.combo); s.maxMult = Math.max(s.maxMult, Arcade.mult(s.combo));
+        Sonido.tecla(s.combo); $('#ar-monitor').classList.add('bien');
+        Arcade.sumar(100, 50, 22, elegir(['Decisión correcta', '¡Bien visto!', 'Jugada legal', '¡Al centro del campo!']));
+        s.espera = setTimeout(() => { if (Arcade.s === s && s.jugando) this.nueva(s); }, 380);
+      } else this.fallar(s, 'Esa no era');
+    },
+    fallar(s, motivo) {
+      s.libre = true; s.vidas--; s.mal++; s.combo = 0; s.multAntes = 1; s.falladas[s.accion.orden] = (s.falladas[s.accion.orden] || 0) + 1;
+      Sonido.error(); $('#ar-monitor').classList.add('mal'); $('#ar-teclas').classList.remove('oculta');
+      Arcade.flotar(`🟨 ${motivo}`, 50, 22, 'mal'); Arcade.hud();
+      if (s.vidas <= 0) { Arcade.fin(); return; }
+      s.espera = setTimeout(() => { if (Arcade.s === s && s.jugando) this.nueva(s); }, 1300);
     },
   },
 };

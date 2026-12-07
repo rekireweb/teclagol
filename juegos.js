@@ -121,7 +121,7 @@ const Teclear = {
     $('#t-teclado').innerHTML = Teclado.html(cfg.disponibles);
     $('#t-manos-i').innerHTML = Teclado.mano('i'); $('#t-manos-d').innerHTML = Teclado.mano('d');
     $('#t-combo').textContent = '';
-    const balon = (TIENDA.balon.find((b) => b.id === p.balon) || TIENDA.balon[0]).ic;
+    const balon = Penaltis.balon();
     $('#t-campo').innerHTML = cfg.tipo === 'partido'
       ? `<div class="marcador"><span>${esc(p.nombre)}</span><b id="t-goles">0</b><i>–</i><b id="t-contra">0</b><span>${esc(cfg.rivalNombre)}</span></div>
          <div class="cesped"><span class="porteria-d">🥅</span><span id="t-rival" class="ficha rival">🏃</span><span id="t-balon" class="ficha">${balon}</span></div>
@@ -214,11 +214,11 @@ const Penaltis = {
   empezar(m) {
     const s = this.s = { m, n: 0, goles: 0, chars: 0, mal: 0, t: null, marcas: [], espera: true };
     this.marcas(); $('#pe-msg').innerHTML = '<b>Teclea lo que pone en el balón</b><small>antes de que se acabe el tiempo</small>';
-    $('#pe-objetivo').textContent = ''; $('#pe-balon').textContent = this.balon();
+    $('#pe-objetivo').textContent = ''; $('#pe-balon').innerHTML = this.balon();
     Entrada.activar((c) => this.tecla(c));
     setTimeout(() => { if (this.s === s) this.tiro(); }, 1800);
   },
-  balon() { return (TIENDA.balon.find((b) => b.id === App.perfil.balon) || TIENDA.balon[0]).ic; },
+  balon() { const b = TIENDA.balon.find((x) => x.id === App.perfil.balon) || TIENDA.balon[0]; return `<img class="balon-img" src="img/tienda/balon-${b.id}.webp" alt="${b.ic}">`; },
   marcas() { const s = this.s; $('#pe-marcas').innerHTML = Array.from({ length: this.TIROS }, (_, i) => `<i class="${s.marcas[i] || ''}"></i>`).join(''); },
   tiro() {
     const s = this.s; const p = App.perfil; if (s.n >= this.TIROS) return this.fin();
