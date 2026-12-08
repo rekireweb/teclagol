@@ -882,3 +882,86 @@ body[data-tema="musica"] .carta.comun{--marco:linear-gradient(160deg,#5b4b73,#2a
 .caja.sale{transition:all .3s;opacity:0;transform:translateY(-30px)}
 .mt-cuenta{position:absolute;right:12px;top:46px;z-index:5;color:#fff;font-weight:800;background:rgba(0,0,0,.5);border-radius:12px;padding:6px 12px;backdrop-filter:blur(6px)}
 @media (max-width:600px){.caja img{width:30px;height:30px}.caja{padding:4px 8px 4px 4px;gap:5px}.cajas{gap:6px}.mt-cuenta{font-size:.8em}}
+
+/* ---------- Más arcade (arcade-mas.js): ritmo, autógrafos, memoria y cánticos ---------- */
+/* Cánticos: el karaoke con los colores del fútbol */
+.zona-arcade.canticos{background:linear-gradient(rgba(4,16,8,.45),rgba(4,16,8,.84)),var(--foto) center/cover}
+.zona-arcade.canticos .kara-cab b{text-shadow:0 0 16px rgba(255,212,59,.8)}
+.zona-arcade.canticos .kara-cab small{color:#d3f9d8}
+.zona-arcade.canticos .kara-linea span.hecho{color:#ffd43b;text-shadow:0 0 14px rgba(255,212,59,.8)}
+.zona-arcade.canticos .kara-linea span.actual{border-bottom-color:#51cf66}
+.zona-arcade.canticos .kara-guia i{background:linear-gradient(90deg,#51cf66,#ffd43b)}
+.zona-arcade.canticos .kara-eq i{background:linear-gradient(#ffd43b,#2f9e44)}
+
+/* Ritmo */
+.zona-arcade.ritmo{background:linear-gradient(rgba(5,10,6,.35),rgba(5,10,6,.7)),var(--foto) center/cover}
+body[data-tema="musica"] .zona-arcade.ritmo{background:linear-gradient(rgba(12,4,24,.35),rgba(12,4,24,.75)),var(--foto) center/cover}
+.ri-cab{position:absolute;top:22px;left:0;right:0;text-align:center;color:#fff;z-index:3}
+.ri-cab b{display:block;font-family:var(--titulo);font-style:italic;font-size:1.5em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.ri-cab small{font-weight:800;opacity:.85}
+.ri-pista{position:absolute;left:0;right:0;top:50%;height:120px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.25));border-block:3px solid rgba(255,255,255,.25)}
+.ri-marca{position:absolute;top:50%;width:104px;height:104px;transform:translate(-50%,-50%);border-radius:50%;border:5px solid #ffd43b;box-shadow:0 0 0 6px rgba(255,212,59,.25),0 0 30px rgba(255,212,59,.6);display:flex;align-items:center;justify-content:center}
+.ri-marca i{font-style:normal;font-size:2.4em;width:70%;height:70%;display:flex;align-items:center;justify-content:center;opacity:.35}
+.ri-marca i .camiseta{width:100%;height:100%}
+body[data-tema="musica"] .ri-marca{border-color:#ff4fd8;box-shadow:0 0 0 6px rgba(255,79,216,.25),0 0 30px rgba(255,79,216,.6)}
+.ri-nota{position:absolute;left:100%;top:50%;width:76px;height:76px;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:"JetBrains Mono",monospace;font-weight:800;font-size:2.1em;color:#14261a;background:radial-gradient(circle at 35% 30%,#fff,#e9ecef 60%,#adb5bd);box-shadow:0 6px 16px rgba(0,0,0,.45);z-index:2}
+body[data-tema="musica"] .ri-nota{color:#fff;background:radial-gradient(circle at 35% 30%,#f0abfc,#c026d3 60%,#6b21a8)}
+.ri-nota.tocada{animation:ri-toca .35s ease-out forwards}
+.ri-nota.fallada{opacity:.25;filter:grayscale(1);transition:opacity .3s}
+@keyframes ri-toca{to{transform:translate(-50%,-120%) scale(1.6);opacity:0}}
+.ri-juez{position:absolute;left:16%;top:calc(50% + 78px);transform:translateX(-50%);font-family:var(--titulo);font-size:1.6em;color:#fff;opacity:0;pointer-events:none;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.ri-juez.oro{color:#ffd43b}.ri-juez.bien{color:#b2f2bb}.ri-juez.mal{color:#ffa8a8}
+.ri-juez.sale{animation:ri-juez .7s ease-out}
+@keyframes ri-juez{0%{opacity:1;transform:translate(-50%,0) scale(1.3)}100%{opacity:0;transform:translate(-50%,-24px) scale(1)}}
+
+/* Autógrafos */
+.zona-arcade.autografos{background:linear-gradient(rgba(5,10,6,.25),rgba(5,10,6,.6)),var(--foto) center/cover}
+.au-mesa{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,80%);height:54px;border-radius:16px 16px 0 0;background:linear-gradient(#8a5a2b,#5c3a18);box-shadow:0 -6px 20px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:10px;color:#ffe8cc;font-family:var(--titulo);font-size:1.15em;z-index:3}
+.au-cola{position:absolute;inset:40px 0 54px}
+.au-fan{position:absolute;bottom:0;left:calc(12.5% + var(--c) * 25%);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;animation:au-llega .45s cubic-bezier(.3,1.5,.5,1)}
+.au-fan .cara{font-style:normal;font-size:3.6em;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.au-fan .bocadillo{order:-1;background:#fff;border-radius:14px;padding:6px 10px 8px;box-shadow:0 8px 20px rgba(0,0,0,.35);text-align:center;position:relative}
+.au-fan .bocadillo::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.au-fan .bocadillo small{display:block;font-size:.72em;font-weight:900;color:#868e96}
+.au-fan .txt{box-shadow:none!important;padding:0!important}
+.au-fan.fijo .bocadillo{outline:3px solid #ffd43b}
+.au-fan.vip .bocadillo{background:#fff3bf}
+.au-fan.vip .bocadillo::after{border-top-color:#fff3bf}
+.au-fan .paciencia{width:70px;height:7px;border-radius:9px;background:rgba(0,0,0,.4);overflow:hidden}
+.au-fan .paciencia i{display:block;height:100%;width:100%;background:#51cf66;border-radius:9px}
+.au-fan.prisa .paciencia i{background:#ff6b6b}
+.au-fan.prisa .cara{animation:temblor .3s infinite}
+.au-fan.feliz{animation:au-feliz .65s ease-in forwards}
+.au-fan.triste{animation:au-triste .7s ease-in forwards}
+@keyframes au-llega{from{transform:translate(-50%,40px);opacity:0}}
+@keyframes au-feliz{30%{transform:translate(-50%,-20px)}100%{transform:translate(-50%,-60px);opacity:0}}
+@keyframes au-triste{to{transform:translate(-50%,30px);opacity:0;filter:grayscale(1)}}
+
+/* Memoria */
+.zona-arcade.memoria{background:linear-gradient(rgba(5,10,6,.45),rgba(5,10,6,.75)),var(--foto) center/cover;display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,48px);padding:20px;flex-wrap:wrap}
+.me-tablero{flex:none;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px;width:min(360px,70vw);aspect-ratio:1;padding:14px;border-radius:18px}
+.me-tablero.me-pizarra{background:#21412b;border:10px solid #8a5a2b;box-shadow:inset 0 0 40px rgba(0,0,0,.5),0 14px 30px rgba(0,0,0,.4)}
+.me-tablero.me-baile{background:#14081f;border:4px solid #c026d3;box-shadow:0 0 30px rgba(192,38,211,.5)}
+.me-casilla{border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;transition:background .2s,transform .2s}
+.me-pizarra .me-casilla{border:3px dashed rgba(255,255,255,.25)}
+.me-baile .me-casilla{border-radius:10px;background:rgba(255,255,255,.06)}
+.me-casilla b{font-family:"JetBrains Mono",monospace;font-size:clamp(1.6em,5vw,2.4em);color:#fff}
+.me-casilla.vista::after{content:attr(data-n);position:absolute;top:2px;right:6px;font-size:.75em;font-weight:900;color:rgba(255,255,255,.6)}
+.me-casilla.borrada::after{content:""}
+.me-pizarra .me-casilla.luz{background:#fff;transform:scale(1.08)}.me-pizarra .me-casilla.luz b{color:#1d6b34}
+.me-baile .me-casilla.luz{background:linear-gradient(135deg,#ff4fd8,#7c3aed);box-shadow:0 0 24px #ff4fd8;transform:scale(1.06)}
+.me-panel{display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-align:center;max-width:420px}
+.me-ronda{font-family:var(--titulo);font-size:1.6em}
+.me-hueco{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.me-hueco i{width:40px;height:48px;border-radius:10px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:1.5em}
+.me-hueco i.bien{background:#2f9e44;border-color:#8ce99a}
+.me-hueco i.mal{background:#c92a2a;border-color:#ffa8a8}
+body[data-tema="musica"] .me-hueco i.bien{background:#a21caf;border-color:#f0abfc}
+.me-ayuda{font-weight:800;opacity:.9}
+@media (max-width:600px){
+  .ri-pista{height:90px}.ri-marca{width:78px;height:78px}.ri-nota{width:58px;height:58px;font-size:1.6em}.ri-juez{top:calc(50% + 58px);left:22%}
+  .au-fan .cara{font-size:2.4em}.au-fan .bocadillo{padding:4px 6px 6px}.au-fan .paciencia{width:46px}.au-fan{left:calc(12.5% + var(--c) * 25%)}
+  .zona-arcade.memoria{flex-direction:column;flex-wrap:nowrap;gap:12px;padding:12px}.me-panel{gap:6px}
+  .me-tablero{width:min(230px,60vw);height:min(230px,60vw);gap:6px;padding:8px}.me-hueco i{width:28px;height:36px;font-size:1.1em}.me-ronda{font-size:1.25em}
+}

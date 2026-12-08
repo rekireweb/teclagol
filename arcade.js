@@ -46,7 +46,7 @@ const Arcade = {
     const s = this.s = { id, j, puntos: 0, combo: 0, maxCombo: 0, maxMult: 1, bien: 0, mal: 0, chars: 0, raf: 0, antes: 0,
       jugando: false, falladas: {}, record: this.record(p, id), recordBatido: false, obj: [], fijo: null, t: 0 };
     $('#ar-titulo').textContent = `${j.ic} ${j.n}`;
-    const z = this.zona(); z.className = 'zona-arcade ' + id; z.innerHTML = ''; z.style.backgroundPositionY = ''; z.style.setProperty('--foto', `url("img/fondos/${j.fondo}.webp")`);
+    const z = this.zona(); z.className = 'zona-arcade ' + id + (j.clase ? ' ' + j.clase : ''); z.innerHTML = ''; z.style.backgroundPositionY = ''; z.style.setProperty('--foto', `url("img/fondos/${j.fondo}.webp")`);
     this[id].preparar(s);
     if (id === 'var') window.addEventListener('keydown', this.teclaVar, true);
     z.insertAdjacentHTML('beforeend', `<div class="ar-record">Récord <b>${s.record.toLocaleString('es')}</b></div><div id="ar-msg" class="msg-juego"></div>`);
@@ -118,7 +118,7 @@ const Arcade = {
   },
   fin() {
     const s = this.s; if (!s || !s.jugando) return; s.jugando = false; cancelAnimationFrame(s.raf);
-    Sonido.pito(); $('#ar-msg').innerHTML = `<b class="cuenta">${{ regate: '¡Se acabó!', var: Tema.t('rojaVar', '¡Tarjeta roja!'), contra: s.ganaFantasma ? '¡Fantasma batido!' : '¡Meta!', karaoke: s.ganada ? '¡Ovación!' : '¡Se acabó!', montaje: '¡Se apagan los focos!' }[s.id] || '¡Final!'}</b>`;
+    Sonido.pito(); $('#ar-msg').innerHTML = `<b class="cuenta">${s.j.fin || { regate: '¡Se acabó!', var: Tema.t('rojaVar', '¡Tarjeta roja!'), contra: s.ganaFantasma ? '¡Fantasma batido!' : '¡Meta!', karaoke: s.ganada ? '¡Ovación!' : '¡Se acabó!', montaje: '¡Se apagan los focos!' }[s.id] || '¡Final!'}</b>`;
     setTimeout(() => {
       if (this.s !== s) return; this.parar();
       App.fin({ tipo: 'arcade', juego: s.id, puntos: s.puntos, recordAntes: s.record, chars: s.chars, errores: s.mal, combo: s.maxCombo,

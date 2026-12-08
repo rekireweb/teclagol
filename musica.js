@@ -94,7 +94,7 @@ function letraPosible(l, per) {
 Arcade.karaoke = {
   preparar(s) {
     const p = App.perfil; const per = permitidasHasta(Math.min(moduloActual(p), 9));
-    const otras = CANCIONES.filter((c) => c.id !== Arcade.ultimaCancion); const can = elegir(otras.length ? otras : CANCIONES);
+    const lista = this.CANCIONES || CANCIONES; const otras = lista.filter((c) => c.id !== Arcade.ultimaCancion); const can = elegir(otras.length ? otras : lista);
     Arcade.ultimaCancion = can.id;
     const posibles = can.lineas.map((l) => letraPosible(l, per)).filter(Boolean);
     s.cancion = can; s.completa = posibles.length === can.lineas.length; s.vidas = 3; s.aciertos = 0; s.i = 0; s.nota = 0;

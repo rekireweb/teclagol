@@ -60,6 +60,7 @@ repositorio. Sirven de referencia; para usar el curso no hacen falta.
 | `app.js` | pantallas, vídeos, estrellas, premios, álbum, vitrina, tienda, progreso, diploma |
 | `temas.js` | **temáticas**: registro `TEMAS` (fútbol y música), los textos e imágenes de la de música (`MUSICA`) y `Tema.aplicar()`, que cambia competiciones, misiones, frases, cromos, trofeos y tienda sin tocar el resto del código |
 | `musica.js` | canciones originales (`CANCIONES`), sintetizador `Melodia` y los dos arcade de la música: **Karaoke** y **Monta el escenario** |
+| `arcade-mas.js` | juegos arcade de las dos temáticas: **ritmo**, **autógrafos**, **memoria** y los **cánticos de la grada** (fútbol) |
 | `palabras.js` | ~600 palabras frecuentes; el generador solo usa las que se pueden teclear con lo ya aprendido |
 | `video/`, `voz/`, `img/` | lo generado: charlas del míster (mp4; las de la coach en `video/musica/`), sus frases (mp3, `voz/musica/`), su avatar y los fondos fotográficos (`img/fondos/`, uno por estadio de la tienda) |
 | `arte/` | ilustraciones fuente (Gemini). No se suben |
@@ -97,6 +98,21 @@ sustituya a la temporada. Cuatro trofeos propios. Prueba: `node herramientas/pro
   que pulsar su tecla o atajo; las dos primeras veces se ve la tecla, luego se destapa a mitad de tiempo. Empieza con
   6 acciones y abre una nueva cada 4 aciertos (`Arcade.ACCIONES`). Tres fallos, tarjeta roja. Escucha `keydown` en
   fase de captura para recibir Intro, flechas o Ctrl+letra; solo con teclado físico.
+
+**Más juegos (`arcade-mas.js`, 2026-12-08)**, compartidos por las dos temáticas con su propio texto y fondo
+(`MUSICA.arcadeTxt`). Prueba con un bot que los juega: `node herramientas/probar-mas.js <url> <ancho> <alto> <tema>`.
+
+- **Toques de balón / Pista de baile** (`ritmo`): las letras corren por una pista al compás de un cántico o una
+  canción y se pulsan al pasar por el círculo (perfecto ±40 % de la ventana, bien dentro de ella). 60 s. Entrena
+  la precisión y el ritmo; no registra tiempos entre teclas para no falsear la velocidad del jugador.
+- **Firma autógrafos / Firma de discos** (`autografos`): fans en cola con su nombre (con mayúscula y tilde cuando
+  ya se han aprendido; si no, se adaptan). Paciencia por fan, tres fans tristes y se acaba; los superfans dan
+  doble y devuelven una vida.
+- **Pizarra táctica / Copia la coreografía** (`memoria`): se ve una secuencia de letras (flojas, sobre todo) que
+  aparece casilla a casilla, se borra y se escribe de memoria. Cada ronda, una letra más; un fallo cuesta una vida
+  y repite la ronda.
+- **Cánticos de la grada** (`canticos`, solo fútbol): el karaoke de `musica.js` con `CANTICOS`, tres cánticos con
+  letra y melodía escritas para el juego (*La grada canta*, *Remontada*, *Noche de campeones*), no de aficiones reales.
 
 ## Cromos y sobres
 

@@ -6,10 +6,10 @@
 const TEMAS = {
   futbol: { id: 'futbol', n: 'Fútbol', marca: 'Teclagol', ic: '⚽', d: 'Una temporada entera: misiones, penaltis, partidos, cromos y la gran final',
     tienda: [['camiseta', 'Camisetas'], ['balon', 'Balones'], ['estadio', 'Estadios']],
-    arcade: ['regate', 'escuadras', 'minuto', 'contra', 'var'] },
+    arcade: ['regate', 'escuadras', 'ritmo', 'canticos', 'autografos', 'memoria', 'minuto', 'contra', 'var'] },
   musica: { id: 'musica', n: 'Música', marca: 'Teclapop', ic: '🎤', d: 'Academia de ídolos pop: gira mundial, festivales, karaoke y escenarios',
     tienda: [['look', 'Vestuario'], ['micro', 'Micrófonos'], ['escenario', 'Escenarios']],
-    arcade: ['karaoke', 'montaje', 'minuto', 'contra', 'var'] },
+    arcade: ['karaoke', 'montaje', 'ritmo', 'autografos', 'memoria', 'minuto', 'contra', 'var'] },
 };
 
 // Tienda de la academia de ídolos (fotos en img/musica/tienda y img/fondos/escenario-*.webp)
