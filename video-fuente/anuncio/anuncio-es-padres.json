@@ -1,0 +1,161 @@
+{
+ "modulo": "teclagol",
+ "idioma": "es",
+ "sufijo": "padres",
+ "formato": "vertical",
+ "voz": {
+  "proveedor": "elevenlabs",
+  "voz": "voq0sKWDdgFI9KhF7xbO",
+  "modelo": "eleven_v4",
+  "stability": 0.45,
+  "similarity": 0.8,
+  "speed": 1.02,
+  "idioma": "es"
+ },
+ "escenas": [
+  {
+   "tipo": "gancho",
+   "voz": "¿Y si fuera tu hijo quien te pide practicar mecanografía?",
+   "lineas": [
+    "¿Y si te",
+    "*pidiera él*",
+    "practicar?"
+   ],
+   "imagen": "clips/e-mundos.png",
+   "subtitulos": false
+  },
+  {
+   "tipo": "beneficio",
+   "voz": "En Teclagol escribe la letra de las canciones mientras suenan.",
+   "titulo": "Escribe lo|*que suena*",
+   "video": "clips/p-rock-karaoke.mp4",
+   "respiro": 3.2,
+   "marco": "movil",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": [
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "beneficio",
+   "voz": "Elige su mundo: rock, K-pop o fútbol. Cada uno con sus propias canciones.",
+   "titulo": "Elige|*su mundo*",
+   "video": "clips/p-musica-karaoke.mp4",
+   "respiro": 2.6,
+   "marco": "movil",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": [
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "beneficio",
+   "voz": "Si no llega al final del verso, pierde una vida. Y querrá la revancha.",
+   "titulo": "Querrá la|*revancha*",
+   "video": "clips/p-futbol-karaoke.mp4",
+   "respiro": 1.6,
+   "marco": "movil",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": [
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "beneficio",
+   "voz": "Empieza con cuatro teclas, y el teclado le marca qué dedo va en cada una.",
+   "titulo": "Cada tecla,|*su dedo*",
+   "video": "clips/p-rock-teclear.mp4",
+   "marco": "movil",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": [
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "beneficio",
+   "voz": "Cada día le espera un reto nuevo, y una racha que no querrá romper.",
+   "titulo": "Racha y|*reto diario*",
+   "marco": "movil",
+   "captura": "clips/p-futbol-menu.png",
+   "foco": [
+    0.5,
+    0.3
+   ],
+   "zoom": [
+    1,
+    1.1
+   ]
+  },
+  {
+   "tipo": "beneficio",
+   "voz": "Cada misión le da sobres de cromos. Y para abrirlos, también hay que teclear.",
+   "titulo": "Sobres de|*cromos*",
+   "video": "clips/p-futbol-sobre.mp4",
+   "respiro": 1.0,
+   "marco": "movil",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": [
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "beneficio",
+   "voz": "Gana trofeos, sube de categoría y ahorra monedas para la tienda.",
+   "titulo": "Trofeos y|*categorías*",
+   "marco": "movil",
+   "captura": "clips/p-musica-trofeos.png",
+   "foco": [
+    0.5,
+    0.4
+   ],
+   "zoom": [
+    1,
+    1.08
+   ]
+  },
+  {
+   "tipo": "beneficio",
+   "voz": "Y tú ves cómo mejora: su velocidad, su acierto y las teclas que más le cuestan.",
+   "titulo": "Tú ves su|*progreso*",
+   "marco": "movil",
+   "captura": "clips/p-rock-progreso.png",
+   "foco": [
+    0.5,
+    0.4
+   ],
+   "zoom": [
+    1,
+    1.08
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "voz": "Gratis y sin registro. Edades punto rekire punto com, barra mecanografía.",
+   "titulo": "Gratis y|*sin registro*",
+   "boton": "edades.rekire.com/mecanografia",
+   "nota": "Fútbol · K-pop · Rock · Hecho por rekire.com",
+   "subtitulos": false,
+   "respiro": 1.6
+  }
+ ]
+}
