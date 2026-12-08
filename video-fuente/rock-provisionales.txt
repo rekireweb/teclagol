@@ -1,0 +1,16 @@
+img\fondos\rock-local.webp
+img\fondos\rock-garito.webp
+img\fondos\rock-sala.webp
+img\fondos\rock-festival.webp
+img\fondos\rock-estadio.webp
+img\fondos\backstage-rock.webp
+img\rock\cromos\h.webp
+img\rock\cromos\r.webp
+img\rock\cromos\s.webp
+img\rock\cromos\t.webp
+img\rock\cromos\u.webp
+img\rock\cromos\v.webp
+img\rock\cromos\w.webp
+img\rock\cromos\x.webp
+img\rock\cromos\y.webp
+img\rock\cromos\z.webp

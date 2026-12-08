@@ -52,17 +52,17 @@ function letrasJuego(n) {
 Arcade.ritmo = {
   DURACION: 60000, MARCA: 16, // la marca, en % del ancho de la pista
   preparar(s) {
-    const musica = Tema.id === 'musica';
-    s.cancion = musica ? elegir(CANCIONES) : elegir(CANTICOS); s.nota = 0;
+    const musica = Tema.musical;
+    s.cancion = elegir(Tema.id === 'rock' ? CANCIONES_ROCK : musica ? CANCIONES : CANTICOS); s.nota = 0;
     s.negra = 60000 / s.cancion.bpm; s.viaje = 2300 * App.modo().tiempo; s.restante = this.DURACION; s.proxima = 600; s.aciertos = 0; s.perfectos = 0;
     s.ventana = 230 * Math.max(1, App.modo().tiempo * 0.9); s.cola = letrasJuego(400); s.n = 0;
     Arcade.zona().innerHTML = `<div class="reloj"><i id="ar-tiempo"></i></div><div class="segundos" id="ar-seg">60</div>
       <div class="ri-cab"><b>${musica ? '♪ ' + esc(s.cancion.titulo) : '⚽ Al ritmo de «' + esc(s.cancion.titulo) + '»'}</b><small id="ri-racha">Pulsa cada letra cuando entre en el círculo</small></div>
-      <div class="ri-pista" id="ri-pista"><div class="ri-marca" style="left:${this.MARCA}%"><i>${musica ? '💃' : App.avatar(App.perfil)}</i></div></div>
+      <div class="ri-pista" id="ri-pista"><div class="ri-marca" style="left:${this.MARCA}%"><i>${Tema.id === 'rock' ? '🎸' : musica ? '💃' : App.avatar(App.perfil)}</i></div></div>
       <div class="ri-juez" id="ri-juez"></div>`;
   },
   bucle(s, dt) {
-    if (!s.sonando) { s.sonando = true; Melodia.ritmo(s.cancion); }
+    if (!s.sonando) { s.sonando = true; Banda.silencio(); Melodia.ritmo(s.cancion); }
     s.restante -= dt;
     $('#ar-tiempo').style.width = Math.max(0, s.restante / this.DURACION) * 100 + '%';
     const seg = Math.max(0, Math.ceil(s.restante / 1000)); const se = $('#ar-seg');
@@ -114,7 +114,7 @@ Arcade.autografos = {
     // Los nombres se adaptan a lo que ya sabe: sin tildes ni mayúsculas mientras no las haya aprendido
     s.nombres = NOMBRES_FANS.map((n) => letraPosible(n, per)).filter((n) => n && n.length >= 2);
     s.vidas = 3; s.aciertos = 0; s.sigue = 400; s.carriles = [0, 1, 2, 3];
-    Arcade.zona().innerHTML = `<div class="au-mesa"><span>${Tema.id === 'musica' ? '💿' : '⚽'}</span><b>${Tema.id === 'musica' ? 'Mesa de firmas' : 'Zona de autógrafos'}</b></div><div class="au-cola" id="au-cola"></div>`;
+    Arcade.zona().innerHTML = `<div class="au-mesa"><span>${Tema.musical ? '💿' : '⚽'}</span><b>${Tema.musical ? 'Mesa de firmas' : 'Zona de autógrafos'}</b></div><div class="au-cola" id="au-cola"></div>`;
   },
   urgencia(o) { return 1 - o.vida / o.total; },
   nuevo(s) {
@@ -158,7 +158,7 @@ Arcade.memoria = {
   CASILLAS: 9,
   preparar(s) {
     s.vidas = 3; s.ronda = 1; s.aciertos = 0; s.fase = 'ver';
-    const musica = Tema.id === 'musica';
+    const musica = Tema.musical;
     Arcade.zona().innerHTML = `<div class="me-tablero ${musica ? 'me-baile' : 'me-pizarra'}" id="me-tab">${'<div class="me-casilla"><b></b></div>'.repeat(this.CASILLAS)}</div>
       <div class="me-panel"><div class="me-ronda" id="me-ronda"></div><div class="me-hueco" id="me-hueco"></div><div class="me-ayuda" id="me-ayuda"></div></div>`;
     this.nueva(s);
@@ -166,9 +166,9 @@ Arcade.memoria = {
   largo(s) { return Math.min(2 + s.ronda, 12); },
   nueva(s) { s.seq = letrasJuego(this.largo(s)); this.mostrar(s); },
   mostrar(s) {
-    s.fase = 'ver'; s.pos = 0; const musica = Tema.id === 'musica';
-    $('#me-ronda').textContent = `Ronda ${s.ronda} · ${s.seq.length} ${musica ? 'pasos' : 'letras'}`;
-    $('#me-ayuda').textContent = musica ? 'Mira los pasos…' : 'Mira la jugada…';
+    s.fase = 'ver'; s.pos = 0; const musica = Tema.musical; const rock = Tema.id === 'rock';
+    $('#me-ronda').textContent = `Ronda ${s.ronda} · ${s.seq.length} ${rock ? 'notas' : musica ? 'pasos' : 'letras'}`;
+    $('#me-ayuda').textContent = rock ? 'Escucha el riff…' : musica ? 'Mira los pasos…' : 'Mira la jugada…';
     $('#me-hueco').innerHTML = s.seq.map(() => '<i></i>').join('');
     const cas = [...Arcade.zona().querySelectorAll('.me-casilla')]; cas.forEach((c) => { c.className = 'me-casilla'; c.querySelector('b').textContent = ''; });
     const paso = Math.max(420, 800 - s.ronda * 30) * App.modo().tiempo; let anterior = -1;
@@ -183,7 +183,7 @@ Arcade.memoria = {
     s.espera = setTimeout(() => {
       if (Arcade.s !== s) return;
       cas.forEach((c) => { c.classList.remove('luz'); c.classList.add('borrada'); c.querySelector('b').textContent = ''; });
-      s.fase = 'escribir'; $('#me-ayuda').textContent = musica ? '¡Tu turno! Repite los pasos en orden' : '¡Tu turno! Escribe la jugada en orden';
+      s.fase = 'escribir'; $('#me-ayuda').textContent = rock ? '¡Tu turno! Toca el riff en orden' : musica ? '¡Tu turno! Repite los pasos en orden' : '¡Tu turno! Escribe la jugada en orden';
     }, 500 + s.seq.length * paso + 250);
   },
   bucle() {},

@@ -64,13 +64,30 @@ FONDOS = {
                         "structure above, a few work lights, no screens, no instruments, no people, lots of empty space."),
     "karaoke": ("16:9", "Stylish neon karaoke stage at night, glowing pink and blue neon lines, a microphone stand "
                         "centre stage, bokeh lights, empty, cinematic."),
+    # Temática de rock en español: salas y escenarios ficticios, sin marcas ni grupos reales
+    "rock-local": ("16:9", "Cosy rehearsal room of a young rock band: guitar amplifiers, a drum kit, guitars on stands, egg-crate foam "
+                           "on the walls, a rug and warm lamps, empty, inviting."),
+    "rock-garito": ("16:9", "Small underground rock music venue stage, brick wall behind, red and amber spotlights, haze, amplifiers "
+                            "and a microphone stand, audience silhouettes out of focus in the foreground, empty stage, family friendly."),
+    "rock-sala": ("16:9", "Mid-size rock concert hall stage, wall of guitar amplifiers, a drum riser, white and red light beams through "
+                          "smoke, crowd with raised hands as soft silhouettes, empty stage."),
+    "rock-festival": ("16:9", "Huge open-air rock festival main stage at dusk, tall scaffolding light towers, giant screens with abstract "
+                              "flames, pyrotechnic sparks, crowd as soft silhouettes, empty stage."),
+    "rock-estadio": ("16:9", "Massive rock concert in a stadium at night, columns of fire on the stage, white and red spotlights, "
+                             "thousands of phone lights in the stands, epic scale, empty stage."),
+    "backstage-rock": ("16:9", "Backstage room of a rock band, guitar cases and flight cases, guitars on stands, a mirror with bulb "
+                               "lights, leather jackets on a rail, warm amber light, shallow depth of field."),
 }
-MUSICA = {n for n in FONDOS if n.startswith(("escenario-", "backstage", "suelo-", "montaje", "karaoke"))}
+MUSICA = {n for n in FONDOS if n.startswith(("escenario-", "backstage", "suelo-", "montaje", "karaoke", "rock-"))}
 ESTILO_MUSICA = ("Photorealistic, cinematic, modern concert photography, high dynamic range, crisp detail, "
                  "no text, no logos, no watermarks, no recognizable real people, artists or brands. ")
 
 
 def clave():
+    nombre = __import__("os").environ.get("GEMINI_CREDENCIAL")  # otra clave de shared/credenciales-extra.tsv
+    if nombre:
+        f = Path("C:/IAS/shared/credenciales-extra.tsv").read_text(encoding="utf-8")
+        return next(l.split("\t")[2].strip() for l in f.splitlines() if l.startswith(nombre))
     f = Path("C:/IAS/shared/gemini-api-key.txt").read_text(encoding="utf-8")
     return next(l.strip() for l in f.splitlines() if l.strip() and not l.startswith("#"))
 

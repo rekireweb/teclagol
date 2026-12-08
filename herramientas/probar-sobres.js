@@ -21,7 +21,7 @@ const errores = [];
   const pulsar = (sel) => (ancho < 600 ? p.tap(sel) : p.click(sel));
 
   await p.goto(url);
-  await p.evaluate((t) => { localStorage.clear(); Datos.cargar(); App.perfil = Datos.nuevo('Prueba', 'normal', 'azul', 9, 3); App.perfil.tema = t; App.perfil.vistos.push('bienvenida'); App.perfil.monedas = 500; App.ir('tienda'); }, tema);
+  await p.evaluate((t) => { localStorage.clear(); Datos.cargar(); App.perfil = Datos.nuevo('Prueba', 'normal', 'azul', 9, 3); App.perfil.tema = t; App.perfil.vistos.push('bienvenida', 'postura'); App.perfil.monedas = 500; App.ir('tienda'); }, tema);
   await p.waitForTimeout(500);
 
   // Teclea el reto que haya en pantalla y espera a que salgan los botones del final

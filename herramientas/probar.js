@@ -23,6 +23,8 @@ const errores = [];
   await p.click('.perfil.nuevo'); await p.fill('#n-nombre', 'Álvaro'); await foto('02-nuevo'); await desborde('nuevo');
   await p.click('#n-crear'); await p.waitForTimeout(600); await foto('03-video');
   await p.click('#v-saltar'); await p.waitForTimeout(300); await foto('04-menu'); await desborde('menu');
+  await p.waitForSelector('#modal .postura', { timeout: 3000 }); await p.waitForTimeout(500); await p.screenshot({ path: path.join(dir, `04b-postura-${ancho}.png`) });
+  await p.click('#modal .postura .prim'); await p.waitForTimeout(200);
 
   // Teclea lo que pida la pantalla de teclear, con algún fallo
   const teclear = async (fallos) => {

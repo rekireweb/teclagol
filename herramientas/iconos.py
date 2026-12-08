@@ -1,7 +1,9 @@
 """Genera con Gemini los objetos realistas de Teclagol y los recorta con el limpiador de fondos de Rekire.
 
 Uso: python herramientas/iconos.py [grupo|nombre ...]   (sin argumentos: todo lo que falte)
-Grupos: tienda, iconos, trofeos, vitrina, vitrina-musica, cromos, mister, musica, cromos-musica, coach.
+Grupos: tienda, iconos, trofeos, vitrina, vitrina-musica, cromos, mister, musica, cromos-musica, coach,
+        rock, vitrina-rock, cromos-rock, coach-rock.
+Otra clave: GEMINI_CREDENCIAL=<inicio de su línea en shared/credenciales-extra.tsv>.
 Claves: Gemini en C:/IAS/shared/gemini-api-key.txt y la del limpiador en shared/credenciales-extra.tsv.
 Nada de eso va al repositorio ni al hosting: solo las imágenes resultantes.
 """
@@ -274,9 +276,134 @@ encargo("mister", "mister", IMG / "mister.webp", "1:1",
         "head and shoulders, cinematic light, not a real person, no text, no logos.", recortar=False)
 
 
+# Los premios de música que faltaban (antes caían en los del fútbol)
+for id_, d in {
+    "base": "a golden trophy shaped like a row of blank piano-style keyboard keys with a small music note on top, wooden base",
+    "racha3": "a bronze cup trophy with a small sculpted flame shaped like a music note on top",
+    "racha7": "a golden torch trophy with a pink and violet glass flame, on a black base",
+    "fiebre": "a pink and gold cup trophy wrapped in sculpted metal flames and tiny stars",
+    "oros": "three golden medals with purple ribbons hanging from a small black display stand",
+    "escuela1": "a bronze graduation cap trophy with a tiny microphone, on a small base",
+    "escuela5": "a single big silver blank keyboard key trophy with a pink glow, on a base",
+    "escuela10": "a golden computer keyboard trophy with a golden graduation cap and a music note on top",
+}.items():
+    encargo("vitrina-musica", f"vitrina-musica-{id_}", IMG / "musica" / "trofeos" / f"v-{id_}.webp", "1:1", PREMIO + d + ".")
+
+# ---------- Temática de rock en español (banda, gira y local de ensayo; todo ficticio: ni grupos, ni músicos, ni marcas) ----------
+ROCK = IMG / "rock"
+LOOK_ROCK = (FOTO + "A single fictional rock musician stage outfit on an invisible ghost mannequin, front view, full upper body "
+             "and trousers visible, fashion catalogue style, no face, no person, no band names, no printed text. Outfit: ")
+GUITARRA = (FOTO + "A single fictional electric or acoustic guitar standing upright, whole instrument visible, front view, "
+            "premium product shot, no brand name on the headstock, no logo: ")
+for id_, d in {
+    "basica": "a plain black t-shirt with dark blue jeans and a studded belt",
+    "cuadros": "a red and black plaid flannel shirt open over a grey t-shirt, ripped jeans",
+    "chaleco": "a sleeveless faded denim vest with blank round patches (no text) over a white t-shirt, black jeans",
+    "sudadera": "a black hoodie with a blank red lightning bolt print and black cargo trousers",
+    "cuero": "a classic black leather biker jacket with silver zips over a white t-shirt and black jeans",
+    "tachuelas": "a black denim vest covered in silver studs and spikes over a black shirt, leather trousers",
+    "militar": "a red military marching band style jacket with golden buttons and braid, black trousers",
+    "terciopelo": "a deep burgundy velvet blazer over a black shirt with a loose scarf, slim black trousers",
+    "flecos": "a brown suede jacket with long fringes, white shirt and flared jeans, seventies rock",
+    "serpiente": "a shiny silver snakeskin pattern shirt with black leather trousers, glam rock",
+    "llamas": "a black leather jacket with bright embroidered orange and red flames on the sleeves and back",
+    "dorado": "a luxurious metallic gold leather jacket with black trim and gold trousers, special limited edition",
+}.items():
+    encargo("rock", f"rock-look-{id_}", ROCK / "tienda" / f"look-{id_}.webp", "1:1", LOOK_ROCK + d + ".")
+for id_, d in {
+    "acustica": "a natural wood acoustic guitar with a round sound hole",
+    "roja": "a glossy cherry red solid-body electric guitar with a white pickguard",
+    "bajo": "a four-string electric bass guitar with a metallic blue finish and long neck",
+    "doble": "a dramatic double-neck electric guitar with a black finish and chrome hardware",
+    "llamas": "a black electric guitar with bright hand-painted orange and yellow flames on the body",
+    "dorada": "a shining polished gold electric guitar with black details, special limited edition",
+}.items():
+    encargo("rock", f"rock-guitarra-{id_}", ROCK / "tienda" / f"guitarra-{id_}.webp", "1:1", GUITARRA + d + ".")
+for id_, d in {
+    "voz": "a vintage chrome rock microphone on a stand with a coiled black cable",
+    "nota": "a big shiny golden guitar pick with a sparkle of light",
+    "riff": "a red electric guitar lying at an angle with a small spark of electricity on the strings",
+    "lluvia": "five colourful glossy guitar picks floating in the air",
+    "clase": "a small vintage guitar practice amplifier with a cream grille and black knobs",
+    "batalla": "two electric guitars crossed like swords with electric sparks between them",
+    "debut": "a golden rock concert VIP ticket with a lightning bolt, glossy, blank of text",
+    "libre": "a guitar amplifier with glowing sound waves coming out of the speaker",
+    "album": "an open black trading card binder with colourful blank glossy cards in sleeves and a guitar pick",
+    "vitrina": "a shiny golden guitar award statuette on a black base",
+    "tienda": "a black premium shopping bag with a leather jacket sleeve peeking out",
+    "sobre": "a sealed holographic foil trading card pack, black and fiery red, with a lightning bolt, glowing edges",
+    "karaoke": "a classic rock vocal microphone with a long black cable and tiny electric sparks",
+    "fama": "a golden stopwatch with a lightning bolt on it",
+    "carrera": "a guitar pick with orange fire motion streaks, dynamic",
+    "escenario": "a miniature rock concert stage model with a wall of tiny amplifiers, a drum kit and red spotlights",
+}.items():
+    encargo("rock", f"rock-im-{id_}", ROCK / "iconos" / f"{id_}.webp", "1:1", OBJETO + d + ".")
+for id_, d in {
+    "debut": "a small bronze medal with a black ribbon, a tiny electric guitar in relief on the medal",
+    "m10": "a polished silver star-shaped medal hanging from a black and red striped ribbon",
+    "m30": "a golden trophy shaped like a stack of guitar amplifiers, on a dark base",
+    "est15": "a framed silver vinyl record award, blank label, black velvet background inside the frame",
+    "est60": "a framed shining gold vinyl record award, blank label, red velvet background inside the frame",
+    "racha3": "a bronze cup trophy with a small sculpted flame on top",
+    "racha7": "a golden torch trophy with a red and orange glass flame, on a black base",
+    "limpio": "a clear crystal guitar pick trophy on a silver base",
+    "combo40": "a silver lightning bolt trophy with red accents on a black base",
+    "combo100": "a golden trophy of a guitar neck rising out of a spiral of flames, on a black marble base",
+    "v60": "a bronze trophy of a guitar pick with small wings",
+    "v120": "a silver metronome trophy with a lightning bolt pendulum, on a black base",
+    "v200": "a golden comet trophy with a long tail of tiny golden guitar picks, on a dark base",
+    "pen": "a golden vintage rock microphone trophy on a black base",
+    "paradas": "a golden ear-shaped trophy with small golden guitar picks around it, on a base",
+    "goleada": "a tall silver cup with five small golden lightning bolts around its base",
+    "base": "a golden trophy shaped like a row of blank keyboard keys with a tiny electric guitar on top, wooden base",
+    "abc": "a golden tower of stacked blank keyboard keys with a tiny guitar on top",
+    "album10": "a bronze trophy shaped like an open trading card binder",
+    "album27": "a thick closed black leather card album with silver studs and corners on a display stand",
+    "oro5": "five shining gold trading cards fanned out on a black acrylic stand, blank faces",
+    "escuela1": "a bronze graduation cap trophy with a tiny guitar pick, on a small base",
+    "escuela5": "a single big silver blank keyboard key trophy with a red glow, on a base",
+    "escuela10": "a golden computer keyboard trophy with a golden graduation cap and a lightning bolt on top",
+    "arcade1": "a bronze retro arcade joystick trophy with red buttons",
+    "fiebre": "a red and gold cup trophy wrapped in sculpted metal flames",
+    "regate30": "a silver rock microphone trophy with a swirl of sound waves, on a base",
+    "oros": "three golden medals with black ribbons hanging from a small black display stand",
+    "diploma": "a rolled parchment diploma tied with a red ribbon and a black wax seal with a lightning bolt, on a wooden stand",
+}.items():
+    encargo("vitrina-rock", f"vitrina-rock-{id_}", ROCK / "trofeos" / f"v-{id_}.webp", "1:1", PREMIO + d + ".")
+
+ROQUERAS = set("begilnortuvxz")
+PAPELES_ROCK = ["lead singer", "lead guitarist", "bass player", "drummer holding drumsticks", "keyboard player", "rhythm guitarist"]
+ESTILOS_ROCK = ["black leather jacket", "plaid flannel shirt", "denim vest over a black t-shirt", "plain band-style black t-shirt without print",
+                "burgundy velvet jacket", "studded black vest"]
+PELO_ROCK = ["long black hair", "messy brown hair", "red dyed hair", "short blond hair", "long curly dark hair", "shaved sides with a dark quiff",
+             "purple dyed hair", "long wavy blond hair", "black hair with a fringe"]
+for i, k in enumerate("abcdefghijklmnñopqrstuvwxyz"):
+    quien = "young woman" if k in ROQUERAS else "young man"
+    encargo("cromos-rock", f"roquero-{k}", ROCK / "cromos" / f"{'enye' if k == 'ñ' else k}.webp", "3:4",
+            f"Photorealistic head-and-shoulders portrait of a fictional rock musician, a {quien} aged about 23, "
+            f"{PIELES[i % 6]}, {PELO_ROCK[i % 9]}, {PAPELES_ROCK[i % 6]}, cheerful confident smile, wearing a {ESTILOS_ROCK[i % 6]}, "
+            "warm red and amber concert lighting with smoky stage bokeh behind, trading card style, full-bleed photo with no "
+            "border and no frame, no text, no logos, not a real person, not a real celebrity.", recortar=False)
+
+encargo("coach-rock", "coach-rock", ROCK / "coach.webp", "1:1",
+        "Photorealistic portrait of a friendly fictional veteran rock guitarist and music teacher, a Spanish man in his fifties, "
+        "long grey hair tied back, short grey stubble, warm big smile, black leather jacket over a plain dark t-shirt, guitar "
+        "strap over his shoulder, strongly blurred rehearsal room with plain unbranded amplifiers (no logos, no lettering anywhere) and warm red lights behind, head and shoulders, "
+        "cinematic light, not a real person, no text, no logos.", recortar=False)
+
+
+def clave_gemini():
+    """La de shared/gemini-api-key.txt o, con GEMINI_CREDENCIAL=<inicio de la línea>, otra de credenciales-extra.tsv."""
+    nombre = __import__("os").environ.get("GEMINI_CREDENCIAL")
+    if nombre:
+        return next(l.split("\t")[2].strip() for l in (SHARED / "credenciales-extra.tsv").read_text(encoding="utf-8").splitlines()
+                    if l.startswith(nombre))
+    return next(l.strip() for l in (SHARED / "gemini-api-key.txt").read_text(encoding="utf-8").splitlines()
+                if l.strip() and not l.startswith("#"))
+
+
 def gemini(prompt, aspecto):
-    k = next(l.strip() for l in (SHARED / "gemini-api-key.txt").read_text(encoding="utf-8").splitlines()
-             if l.strip() and not l.startswith("#"))
+    k = clave_gemini()
     cuerpo = {"contents": [{"parts": [{"text": prompt}]}],
               "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": aspecto}}}
     pet = urllib.request.Request(

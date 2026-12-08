@@ -19,7 +19,7 @@ const errores = [];
   const foto = (n) => p.screenshot({ path: path.join(dir, `mas-${n}-${tema}-${ancho}.png`) });
   await p.goto(url);
   await p.evaluate((t) => {
-    localStorage.clear(); Datos.cargar(); const q = Datos.nuevo('Prueba', 'normal', 'azul', 9, 3); q.tema = t; q.vistos.push('bienvenida');
+    localStorage.clear(); Datos.cargar(); const q = Datos.nuevo('Prueba', 'normal', 'azul', 9, 3); q.tema = t; q.vistos.push('bienvenida', 'postura');
     MODULOS.forEach((m, i) => m.misiones.forEach((x, j) => (q.misiones[i + '-' + j] = 2))); App.perfil = q; App.ir('menu');
     // El bot: pulsa teclas como lo haría un jugador, según el juego
     window.pulsar = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
@@ -36,7 +36,7 @@ const errores = [];
   await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('#arcade').scrollIntoView()); await foto('00-menu');
   const n = await p.evaluate(() => document.querySelectorAll('#arcade .carta-arcade').length);
-  const esperadas = tema === 'musica' ? 8 : 9; if (n !== esperadas) errores.push(`el menú tiene ${n} juegos y debían ser ${esperadas}`);
+  const esperadas = tema === 'futbol' ? 9 : 8; if (n !== esperadas) errores.push(`el menú tiene ${n} juegos y debían ser ${esperadas}`);
 
   const juego = async (id, { antes, ms, final, max = 40000 }) => {
     await p.evaluate(([x, a]) => { bot.modo = 'bien'; if (a) eval(a); Arcade.empezar(x); }, [id, antes || '']);

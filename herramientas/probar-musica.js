@@ -28,7 +28,7 @@ const errores = []; const faltan = new Set();
   if (t.titulo !== 'Nuevo talento' || !t.dorsal) errores.push('el formulario no cambia a música: ' + JSON.stringify(t));
   await p.evaluate(() => { App.borrador.inicio = 3; App.crear(); });
   await p.waitForTimeout(400);
-  await p.evaluate(() => { App.perfil.vistos.push('bienvenida', 'm4'); App.perfil.monedas = 900; App.perfil.misiones['m4.0'] = 3; App.ir('menu'); });
+  await p.evaluate(() => { App.perfil.vistos.push('bienvenida', 'm4', 'postura'); App.perfil.monedas = 900; App.perfil.misiones['m4.0'] = 3; App.ir('menu'); });
   await p.waitForTimeout(500); await foto('01-menu'); await desborde('menu'); await foto('01-menu-completo', true);
   const menu = await p.evaluate(() => ({ tema: document.body.dataset.tema, gira: document.querySelector('[data-t="temporada"]').textContent,
     m1: MODULOS[0].nombre, arcade: [...document.querySelectorAll('#arcade .carta-arcade b')].map((x) => x.textContent) }));

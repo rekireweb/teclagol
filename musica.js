@@ -26,6 +26,26 @@ const CANCIONES = [
       'Que no deja de lucir', 'Levanta tu luz al cielo', 'Esta noche es para ti'] },
 ];
 
+// Canciones de la banda de rock (letra y melodía propias, no son de ningún grupo real)
+const CANCIONES_ROCK = [
+  { id: 'trueno', titulo: 'Dedos de trueno', bpm: 140,
+    notas: [64, 64, 67, 69, 69, 67, 64, 62, 64, 67, 69, 71, 69, 67, 64, 64, 69, 69, 72, 74, 72, 69, 67, 64, 67, 69, 71, 72, 71, 69, 67, 64],
+    bajo: [40, 40, 45, 43],
+    lineas: ['Enchufa la guitarra ya', 'Que el local va a temblar', 'Diez dedos y un teclado', 'Hoy salimos a tocar', 'Somos fuego, somos rock', 'Que suene fuerte el corazón'] },
+  { id: 'carretera', titulo: 'Carretera y furgoneta', bpm: 128,
+    notas: [62, 62, 66, 69, 69, 66, 64, 62, 64, 66, 67, 69, 67, 66, 64, 62, 69, 69, 71, 74, 71, 69, 67, 66, 67, 69, 71, 69, 67, 66, 64, 62],
+    bajo: [38, 43, 45, 38],
+    lineas: ['Cargamos la furgoneta', 'Rumbo a la ciudad', 'Cada pueblo es un concierto', 'Cada noche, un lugar más', 'Carretera, carretera', 'El rock no se va a parar'] },
+  { id: 'garaje', titulo: 'Desde el garaje', bpm: 120,
+    notas: [69, 69, 72, 74, 72, 69, 67, 64, 67, 69, 72, 69, 67, 64, 62, 64, 69, 72, 74, 76, 74, 72, 69, 67, 69, 72, 74, 72, 69, 67, 64, 69],
+    bajo: [45, 43, 41, 40],
+    lineas: ['Empezamos en un garaje', 'Con dos cables y un tambor', 'Los vecinos protestaban', 'Pero sonaba mejor', 'Desde el garaje al escenario', 'Paso a paso, con valor'] },
+  { id: 'luces', titulo: 'Encended las luces', bpm: 96,
+    notas: [64, 67, 71, 71, 69, 67, 66, 64, 62, 64, 66, 67, 66, 64, 62, 59, 64, 67, 71, 76, 74, 71, 69, 67, 66, 67, 69, 71, 69, 67, 66, 64],
+    bajo: [40, 36, 38, 35],
+    lineas: ['Encended todas las luces', 'Que esta noche es de verdad', 'Mil voces cantan conmigo', 'Nadie se quiere marchar', 'Levanta la mano al cielo', 'Que el rock nos hace volar'] },
+];
+
 // ---------- Sintetizador: la melodía de cada letra y un acompañamiento sencillo ----------
 const Melodia = {
   hz(m) { return 440 * Math.pow(2, (m - 69) / 12); },
@@ -94,7 +114,7 @@ function letraPosible(l, per) {
 Arcade.karaoke = {
   preparar(s) {
     const p = App.perfil; const per = permitidasHasta(Math.min(moduloActual(p), 9));
-    const lista = this.CANCIONES || CANCIONES; const otras = lista.filter((c) => c.id !== Arcade.ultimaCancion); const can = elegir(otras.length ? otras : lista);
+    const lista = this.CANCIONES || (Tema.id === 'rock' ? CANCIONES_ROCK : CANCIONES); const otras = lista.filter((c) => c.id !== Arcade.ultimaCancion); const can = elegir(otras.length ? otras : lista);
     Arcade.ultimaCancion = can.id;
     const posibles = can.lineas.map((l) => letraPosible(l, per)).filter(Boolean);
     s.cancion = can; s.completa = posibles.length === can.lineas.length; s.vidas = 3; s.aciertos = 0; s.i = 0; s.nota = 0;
@@ -120,7 +140,7 @@ Arcade.karaoke = {
     $('#kr-linea').innerHTML = s.letras.map((c, i) => `<span class="${i < s.pos ? 'hecho' : i === s.pos ? 'actual' : ''}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
   },
   bucle(s, dt) {
-    if (!s.sonando) { s.sonando = true; Melodia.ritmo(s.cancion); }
+    if (!s.sonando) { s.sonando = true; if (!Banda.cancion(s.cancion.id)) Melodia.ritmo(s.cancion); }
     if (s.pausa) return;
     s.tLinea += dt; const q = Math.min(1, s.tLinea / s.limite);
     $('#kr-guia').style.width = q * 100 + '%'; $('#kr-guia').classList.toggle('apuro', q > 0.8);
@@ -142,7 +162,7 @@ Arcade.karaoke = {
     const esperado = s.letras[s.pos];
     if (c !== esperado) { Arcade.fallo(esperado); const l = $('#kr-linea'); l.classList.remove('temblor'); void l.offsetWidth; l.classList.add('temblor'); return; }
     s.pos++; Arcade.acierto(esperado);
-    if (esperado !== ' ') { Melodia.nota(s.cancion.notas[s.nota % s.cancion.notas.length]); s.nota++; }
+    if (esperado !== ' ' && !Banda.sonandoCancion) { Melodia.nota(s.cancion.notas[s.nota % s.cancion.notas.length]); s.nota++; }
     const eq = Arcade.zona().querySelectorAll('.kara-eq i'); eq.forEach((e) => (e.style.height = 10 + Math.random() * 90 + '%'));
     this.pintar(s);
     if (s.pos < s.letras.length) return;

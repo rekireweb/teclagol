@@ -31,7 +31,7 @@ const Sonido = {
   premio() { [784, 988, 1175, 1568].forEach((f, i) => this.tono(f, 0.18, 'sine', 0.08, i * 0.07)); },
   voz(fichero) {
     if (!this.conVoz) return;
-    try { if (this.audio) this.audio.pause(); this.audio = new Audio('voz/' + fichero + '.mp3'); this.audio.play().catch(() => {}); } catch (e) { /* sin voz */ }
+    try { if (this.audio) this.audio.pause(); this.audio = new Audio('voz/' + fichero + '.mp3'); this.audio.play().catch(() => {}); if (typeof Banda !== 'undefined') Banda.agachar(this.audio); } catch (e) { /* sin voz */ }
   },
   callar() { if (this.audio) { this.audio.pause(); this.audio = null; } },
 };
@@ -220,6 +220,7 @@ const Penaltis = {
   },
   balon() {
     const p = App.perfil;
+    if (Tema.id === 'rock') { const g = TIENDA.guitarra.find((x) => x.id === p.guitarra) || TIENDA.guitarra[0]; return `<img class="balon-img micro" src="img/rock/tienda/guitarra-${g.id}.webp" alt="🎸">`; }
     if (Tema.id === 'musica') { const m = TIENDA.micro.find((x) => x.id === p.micro) || TIENDA.micro[0]; return `<img class="balon-img micro" src="img/musica/tienda/micro-${m.id}.webp" alt="🎤">`; }
     const b = TIENDA.balon.find((x) => x.id === p.balon) || TIENDA.balon[0]; return `<img class="balon-img" src="img/tienda/balon-${b.id}.webp" alt="${b.ic}">`;
   },

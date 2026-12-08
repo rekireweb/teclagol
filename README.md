@@ -160,6 +160,39 @@ estadio*) tienen letra y melodía escritas para el juego, en español. No se usa
 reales porque tienen derechos de autor; tampoco nombres de artistas, grupos ni marcas. Los ídolos y la coach son
 personas inventadas (fotos generadas).
 
+### Rock en español («Teclarock»)
+
+Tercera temática (`ROCK` en `temas.js`, `body[data-tema="rock"]`): el profe Toni Trueno, una gira del local de ensayo a los
+estadios pasando por México y Sudamérica, 27 músicos inventados, chupas, guitarras y salas en la tienda. Lo que el rock
+no define lo hereda de la academia de ídolos (`Tema.musical`, `body[data-musical]`, iconos de `img/musica/iconos`).
+Imágenes en `img/rock/` y `img/fondos/rock-*.webp`. **Pendiente:** vídeos y voz de Toni (`video/rock/`, `voz/rock/`): sin
+ellos la charla sale en texto. `video-fuente/rock-provisionales.txt` lista las imágenes provisionales (copias teñidas
+de las de música) que hay que regenerar con `iconos.py cromos-rock coach-rock` y `fondos.py rock-…`.
+
+El estilo se cambia desde el propio menú (barra «Estilo»): solo cambia `perfil.tema`; teclas, estrellas, monedas, trofeos
+y lo comprado en cada tienda se conservan.
+
+### Las pruebas de cada parada
+
+`PLAN` (`temas.js`) dice qué pruebas tiene cada competición: siempre empieza por las teclas nuevas y acaba en el partido,
+pero entre medias cada parada mezcla pruebas clásicas y **retos arcade** (`reto:<juego>`: memoria, ritmo, minuto,
+contrarreloj, autógrafos, y `A`/`B`, que cambian de juego según la temática). Un reto da 1 estrella con el 40 % del
+bronce, 2 con el bronce y 3 con la plata. `VARIANTES` rota nombres e iconos de las pruebas clásicas. Las claves de
+progreso (`m3.2`) no cambian, así que nadie pierde estrellas.
+
+### Música (`banda.js`, `audio/`)
+
+`audio/<tema>/menu.mp3` suena en los menús, `juego.mp3` en las partidas y `canciones/<id>.mp3` en el karaoke y los
+cánticos (si la canción no tiene mp3, suena el sintetizador de siempre). Baja cuando habla el entrenador, calla en los
+vídeos y se apaga en Ajustes («Música de fondo», `perfil.musica`). **Música creada con Suno** (plan Pro) a partir de
+letras escritas para el juego.
+
+### Postura y humor
+
+`App.postura()` (botón «Postura» del menú; sale sola la primera vez): cómo sentarse, pantalla, codos, muñecas, dedos y
+descansos, con un dibujo. Tras cada partida sale un consejo distinto y, a los 20 minutos seguidos, el aviso de descanso.
+`CHISTES`, `FRASES_HUMOR` y las frases extra del entrenador (`temas.js`) ponen el humor: chiste en el menú y al fallar.
+
 ## Escuela de teclado
 
 Para quien empieza a usar un ordenador. Va aparte de la temporada (sección propia en el vestuario) y no bloquea nada.

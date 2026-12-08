@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&family=Barlow:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=13">
+<link rel="stylesheet" href="estilos.css?v=14">
 </head>
 <body data-estadio="cesped">
 <main id="app">
@@ -21,7 +21,7 @@
     </header>
     <div id="lista-perfiles" class="perfiles"></div>
     <div id="nube" class="tarjeta nube"></div>
-    <p class="creditos">Hecho por <a href="https://rekire.com" target="_blank" rel="noopener">rekire.com</a> · <a href="https://github.com/rekireweb/teclagol" target="_blank" rel="noopener">código abierto</a></p>
+    <p class="creditos">Hecho por <a href="https://rekire.com" target="_blank" rel="noopener">rekire.com</a> · <a href="https://github.com/rekireweb/teclagol" target="_blank" rel="noopener">código abierto</a> · Música creada con Suno</p>
   </section>
 
   <section id="p-nuevo" class="pantalla">
@@ -47,6 +47,7 @@
 
   <section id="p-menu" class="pantalla">
     <div id="cabecera" class="cabecera"></div>
+    <div id="estilos" class="estilos"></div>
     <div id="mister" class="mister"></div>
     <div id="diaria" class="tarjeta diaria"></div>
     <div id="sobres"></div>
@@ -56,6 +57,7 @@
       <button data-ir="trofeos"><img src="img/iconos/vitrina.webp" alt=""><span data-t="vitrina">Vitrina</span></button>
       <button data-ir="tienda"><img src="img/iconos/tienda.webp" alt="">Tienda</button>
       <button data-ir="progreso"><img src="img/iconos/progreso.webp" alt="">Progreso</button>
+      <button data-accion="postura"><img src="img/iconos/escuela.webp" alt="">Postura</button>
       <button data-ir="ajustes"><img src="img/iconos/ajustes.webp" alt="">Ajustes</button>
     </nav>
     <h2 class="rotulo">Zona arcade <small class="sub">récords, medallas y combos</small></h2>
@@ -178,6 +180,7 @@
       <div class="etiqueta">Modo de juego</div>
       <div id="a-modos" class="opciones"></div>
       <label class="check"><input type="checkbox" id="a-sonido"> Efectos de sonido</label>
+      <label class="check"><input type="checkbox" id="a-musica"> Música de fondo</label>
       <label class="check"><input type="checkbox" id="a-voz"> <span data-t="vozMister">Voz del míster</span></label>
       <div class="etiqueta">Copia de seguridad</div>
       <p class="ayuda">El progreso se guarda en este navegador. Descarga una copia para llevarlo a otro ordenador.</p>
@@ -205,16 +208,17 @@
 <input id="captura" class="captura" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-hidden="true">
 <div id="modal" class="modal" hidden></div>
 <div id="confeti" class="confeti"></div>
-<script src="palabras.js?v=13"></script>
-<script src="datos.js?v=13"></script>
-<script src="temas.js?v=13"></script>
-<script src="motor.js?v=13"></script>
-<script src="nube.js?v=13"></script>
-<script src="juegos.js?v=13"></script>
-<script src="academia.js?v=13"></script>
-<script src="arcade.js?v=13"></script>
-<script src="musica.js?v=13"></script>
-<script src="arcade-mas.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="palabras.js?v=14"></script>
+<script src="datos.js?v=14"></script>
+<script src="temas.js?v=14"></script>
+<script src="motor.js?v=14"></script>
+<script src="nube.js?v=14"></script>
+<script src="juegos.js?v=14"></script>
+<script src="academia.js?v=14"></script>
+<script src="arcade.js?v=14"></script>
+<script src="musica.js?v=14"></script>
+<script src="arcade-mas.js?v=14"></script>
+<script src="banda.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

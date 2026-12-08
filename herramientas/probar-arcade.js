@@ -20,7 +20,7 @@ const errores = [];
   const desborde = async (n) => { const d = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (d > 1) errores.push(`desborde horizontal de ${d}px en ${n}`); };
 
   await p.goto(url);
-  await p.evaluate(() => { localStorage.clear(); Datos.cargar(); App.perfil = Datos.nuevo('Prueba', 'normal', 'azul', 9, 3); App.perfil.vistos.push('bienvenida'); App.ir('menu'); });
+  await p.evaluate(() => { localStorage.clear(); Datos.cargar(); App.perfil = Datos.nuevo('Prueba', 'normal', 'azul', 9, 3); App.perfil.vistos.push('bienvenida', 'postura'); App.ir('menu'); });
   await p.waitForTimeout(500);
   await p.evaluate(() => document.querySelector('#arcade').scrollIntoView());
   await foto('01-menu'); await desborde('menu'); await foto('01-menu-completo', true);

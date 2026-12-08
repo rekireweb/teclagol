@@ -7,8 +7,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 for f in *.js; do node --check "$f"; done
-LISTA="index.html padres.html estilos.css palabras.js datos.js motor.js nube.js juegos.js academia.js arcade.js temas.js musica.js arcade-mas.js app.js padres.js api.php"
-for d in video voz img; do [ -d "$d" ] && LISTA="$LISTA $d"; done
+LISTA="index.html padres.html estilos.css palabras.js datos.js motor.js nube.js juegos.js academia.js arcade.js temas.js musica.js arcade-mas.js banda.js app.js padres.js api.php"
+for d in video voz img audio; do [ -d "$d" ] && LISTA="$LISTA $d"; done
 REMOTO='set -e
 D=~/public_html/mecanografia; C=~/copias-teclagol; mkdir -p "$D" "$C"; chmod 700 "$C"
 tar czf "$C/$(date +%Y%m%d-%H%M%S).tgz" -C ~/public_html --exclude=mecanografia/video mecanografia
