@@ -965,3 +965,62 @@ body[data-tema="musica"] .me-hueco i.bien{background:#a21caf;border-color:#f0abf
   .zona-arcade.memoria{flex-direction:column;flex-wrap:nowrap;gap:12px;padding:12px}.me-panel{gap:6px}
   .me-tablero{width:min(230px,60vw);height:min(230px,60vw);gap:6px;padding:8px}.me-hueco i{width:28px;height:36px;font-size:1.1em}.me-ronda{font-size:1.25em}
 }
+
+/* ---------- Vitrina: mueble con baldas de cristal, focos, peanas y placas ---------- */
+#trofeos.trofeos{display:block}
+.vit-cab{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:stretch;margin-bottom:16px}
+.vit-destacado{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:16px 22px;border-radius:22px;color:#fff;
+  background:radial-gradient(ellipse at 20% 50%,rgba(255,212,59,.35),transparent 60%),linear-gradient(135deg,#1b2a1f,#0b130d);border:2px solid rgba(255,212,59,.55);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+body[data-tema="musica"] .vit-destacado{background:radial-gradient(ellipse at 20% 50%,rgba(255,79,216,.35),transparent 60%),linear-gradient(135deg,#2a1240,#0f0618);border-color:rgba(255,79,216,.55)}
+.vit-destacado .vit-img,.vit-destacado .vit-emoji{width:clamp(90px,14vw,150px);height:clamp(90px,14vw,150px);position:relative;animation:vit-flota 3s ease-in-out infinite}
+.vit-destacado small{display:block;letter-spacing:.18em;text-transform:uppercase;font-weight:900;color:#ffd43b;font-size:.75em}
+.vit-destacado b{display:block;font-family:var(--titulo);font-weight:400;font-size:clamp(1.5em,3.4vw,2.2em);line-height:1.05}
+.vit-destacado span{opacity:.8;font-weight:700}
+.vit-destacado.vacio{justify-content:center;text-align:center}
+.vit-rayos{position:absolute;left:-40%;top:-120%;width:140%;height:340%;background:repeating-conic-gradient(from 0deg at 30% 50%,rgba(255,212,59,.12) 0 6deg,transparent 6deg 16deg);animation:gira 30s linear infinite;pointer-events:none}
+.vit-progreso{min-width:170px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:14px 18px;border-radius:22px;background:var(--tarjeta);border:1px solid var(--borde);text-align:center}
+.vit-progreso b{font-family:var(--titulo);font-weight:400;font-size:2.4em;line-height:1}
+.vit-progreso b small{font-size:.5em;opacity:.6}
+.vit-progreso .barra{height:12px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
+.vit-progreso .barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c99a1e,#f8e38c,#c99a1e)}
+.vit-progreso>small{font-weight:800;opacity:.75}
+.vit-mueble{position:relative;padding:18px clamp(10px,2vw,22px) 8px;border-radius:24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 30%),linear-gradient(90deg,#2b1a0e,#3d2614 8%,#24160b 50%,#3d2614 92%,#2b1a0e);
+  border:10px solid #5c3a1e;overflow:hidden;box-shadow:inset 0 0 60px rgba(0,0,0,.65),0 20px 40px rgba(0,0,0,.4)}
+.vit-mueble::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:linear-gradient(115deg,transparent 0 35%,rgba(255,255,255,.07) 40%,transparent 48% 70%,rgba(255,255,255,.05) 74%,transparent 80%)}
+.vit-balda{position:relative;margin-bottom:34px}
+.vit-balda h3{color:#ffe8b0;display:flex;align-items:baseline;gap:10px;font-size:1.2em;margin:0 0 6px 4px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.vit-balda h3 small{font-family:Nunito,sans-serif;font-size:.7em;font-weight:900;color:#ffd43b;background:rgba(0,0,0,.35);border-radius:99px;padding:.1em .7em}
+.vit-fila{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 0;position:relative;z-index:1}
+.vit-cristal{display:none}
+.vit-trofeo::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:12px;background:linear-gradient(180deg,rgba(200,240,255,.45),rgba(160,210,230,.15) 40%,rgba(0,0,0,.35));box-shadow:0 10px 16px rgba(0,0,0,.5)}
+.vit-trofeo{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;padding:16px 6px 0;transition:transform .2s;min-width:0}
+.vit-trofeo:focus-visible{outline:3px solid #ffd43b}
+.vit-luz{position:absolute;left:50%;top:-18px;width:150%;height:150%;transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(ellipse 45% 55% at 50% 0%,rgba(255,240,200,.32),transparent 70%)}
+.vit-img,.vit-emoji{position:relative;width:min(118px,100%);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.55));transition:transform .25s}
+.vit-emoji{font-style:normal;font-size:4.2em;display:flex;align-items:center;justify-content:center;line-height:1}
+.vit-trofeo:not(.no):hover .vit-img,.vit-trofeo:not(.no):hover .vit-emoji{transform:translateY(-6px) scale(1.06)}
+.vit-trofeo:not(.no) .vit-img{animation:vit-brillo 6s ease-in-out infinite;animation-delay:calc(var(--d, 0) * 1s)}
+.vit-peana{position:relative;width:70%;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#4a3a2a,#1a120a);box-shadow:0 4px 8px rgba(0,0,0,.6)}
+.vit-placa{position:relative;margin:8px 0 10px;width:100%;max-width:170px;text-align:center;border-radius:6px;padding:4px 6px 5px;color:#2b1d05;
+  background:linear-gradient(180deg,#f8e38c,#c99a1e);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 6px rgba(0,0,0,.5)}
+.vit-placa b{display:block;font-size:.82em;line-height:1.15}
+.vit-placa small{display:block;font-size:.68em;font-weight:800;opacity:.85;line-height:1.15}
+.vit-trofeo.plata .vit-placa{background:linear-gradient(180deg,#f1f3f5,#adb5bd);color:#212529}
+.vit-trofeo.bronce .vit-placa{background:linear-gradient(180deg,#f0b27a,#a0522d);color:#2b1205}
+.vit-trofeo.no .vit-img,.vit-trofeo.no .vit-emoji{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.35));opacity:.55}
+.vit-trofeo.no .vit-luz{opacity:.25}
+.vit-trofeo.no .vit-placa{background:linear-gradient(180deg,#495057,#343a40);color:#ced4da}
+.vit-candado{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-style:normal;font-size:1.6em;filter:drop-shadow(0 2px 4px #000)}
+.vit-ficha{position:relative;overflow:hidden;display:flex;justify-content:center;padding:18px;border-radius:18px;background:radial-gradient(circle,rgba(255,212,59,.3),transparent 70%)}
+.vit-ficha .vit-img,.vit-ficha .vit-emoji{width:min(240px,60vw);animation:vit-flota 3s ease-in-out infinite}
+.vit-ficha.no .vit-img,.vit-ficha.no .vit-emoji{filter:brightness(0);opacity:.5}
+@keyframes vit-flota{50%{transform:translateY(-8px)}}
+@keyframes vit-brillo{0%,90%,100%{filter:drop-shadow(0 10px 12px rgba(0,0,0,.55))}95%{filter:drop-shadow(0 10px 12px rgba(0,0,0,.55)) brightness(1.35)}}
+@media (max-width:600px){
+  .vit-cab{grid-template-columns:1fr}.vit-destacado{padding:12px 14px;gap:12px}
+  .vit-fila{grid-template-columns:repeat(2,1fr)}.vit-mueble{border-width:6px;padding:12px 6px 4px}
+}
+
+.nuevo-trofeo.con-foto img{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45));animation:vit-flota 3s ease-in-out infinite}

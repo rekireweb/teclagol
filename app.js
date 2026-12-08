@@ -361,7 +361,7 @@ const App = {
       <div class="premios">${premios.map((x) => `<span class="chip">${x}</span>`).join('')}</div>
       ${+p.sobres > 0 ? `<div class="botones centro"><button class="sec" onclick="App.abrirSobre()">🎴 Abrir sobre (${+p.sobres})</button></div>` : ''}
       ${cromo ? `<div class="nuevo-cromo"><small>${Tema.t('nuevoCromo', '¡Cromo nuevo!')}</small>${this.cromo(cromo, true)}</div>` : ''}
-      ${nuevos.map((t) => `<div class="nuevo-trofeo"><i>${t.ic}</i><div><b>Trofeo: ${t.n}</b><small>${t.d}</small></div></div>`).join('')}
+      ${nuevos.map((t) => `<div class="nuevo-trofeo con-foto"><img src="${this.imgTrofeo(t)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${t.ic}'}))"><div><b>Trofeo: ${t.n}</b><small>${t.d}</small></div></div>`).join('')}
       ${sube ? `<div class="nuevo-trofeo"><i>📣</i><div><b>¡Subes de categoría!</b><small>Ahora eres ${categoria(p).nombre}</small></div></div>` : ''}
       ${modDespues > modAntes ? `<div class="nuevo-trofeo oro"><i>🏆</i><div><b>${Tema.t('has', '¡Has ganado: {m}!', { m: MODULOS[modAntes].nombre })}</b><small>${final ? Tema.t('completada', 'Temporada completada') : 'Se abre: ' + MODULOS[modDespues].nombre}</small></div></div>` : ''}
       <div class="botones centro">
@@ -517,9 +517,30 @@ const App = {
     };
   },
   ver_trofeos() {
-    const p = this.perfil; $('#tr-cuenta').textContent = `${Object.keys(p.trofeos).length} de ${TROFEOS.length}`;
-    $('#trofeos').innerHTML = TROFEOS.map((t) => `<div class="trofeo${p.trofeos[t.id] ? '' : ' no'}"><i>${t.ic}</i><div><b>${t.n}</b><small>${t.d}</small></div></div>`).join('');
+    const p = this.perfil; const musica = Tema.id === 'musica'; const ganados = Object.keys(p.trofeos).filter((k) => TROFEOS.some((t) => t.id === k)).length;
+    $('#tr-cuenta').textContent = `${ganados} de ${TROFEOS.length}`;
+    const fecha = (f) => esc(String(f || '').split('-').reverse().join('/'));
+    const ultimo = TROFEOS.filter((t) => p.trofeos[t.id]).sort((a, b) => String(p.trofeos[b.id]).localeCompare(String(p.trofeos[a.id])))[0];
+    const pieza = (t, grande) => `<img class="vit-img" src="${this.imgTrofeo(t)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'vit-emoji',textContent:'${t.ic}'}))">`;
+    const balda = ([titulo, ids]) => {
+      const ts = ids.map((id) => TROFEOS.find((t) => t.id === id)).filter(Boolean); const n = ts.filter((t) => p.trofeos[t.id]).length;
+      return `<section class="vit-balda"><h3>${titulo}<small>${n} / ${ts.length}</small></h3><div class="vit-fila">${ts.map((t) => {
+        const si = !!p.trofeos[t.id];
+        return `<button class="vit-trofeo ${VITRINA_NIVEL[t.id] || 'plata'}${si ? '' : ' no'}" data-id="${t.id}"><span class="vit-luz"></span>${pieza(t)}${si ? '' : '<i class="vit-candado">🔒</i>'}<span class="vit-peana"></span>
+          <span class="vit-placa"><b>${esc(t.n)}</b><small>${si ? '🏆 ' + fecha(p.trofeos[t.id]) : esc(t.d)}</small></span></button>`;
+      }).join('')}</div><div class="vit-cristal"></div></section>`;
+    };
+    $('#trofeos').innerHTML = `<div class="vit-cab">${ultimo ? `<div class="vit-destacado"><div class="vit-rayos"></div>${pieza(ultimo, true)}<div><small>Último trofeo</small><b>${esc(ultimo.n)}</b><span>${esc(ultimo.d)} · ${fecha(p.trofeos[ultimo.id])}</span></div></div>` : `<div class="vit-destacado vacio"><div><small>Tu vitrina está vacía</small><b>${musica ? 'Supera tu primera misión de la gira' : 'Supera tu primera misión de la temporada'}</b><span>y aquí brillará tu primer trofeo</span></div></div>`}
+      <div class="vit-progreso"><b>${ganados}<small> / ${TROFEOS.length}</small></b><div class="barra"><i style="width:${(ganados / TROFEOS.length) * 100}%"></i></div><small>trofeos conseguidos</small></div></div>
+      <div class="vit-mueble">${(musica ? VITRINA_BALDAS_MUSICA : VITRINA_BALDAS).map(balda).join('')}</div>`;
+    $('#trofeos').querySelectorAll('.vit-trofeo').forEach((b) => (b.onclick = () => {
+      const t = TROFEOS.find((x) => x.id === b.dataset.id); const si = p.trofeos[t.id];
+      this.modal(`<div class="vit-ficha ${VITRINA_NIVEL[t.id] || 'plata'}${si ? '' : ' no'}"><div class="vit-rayos"></div>${pieza(t, true)}</div><h2>${esc(t.n)}</h2><p>${esc(t.d)}</p>
+        <p class="chip">${si ? '🏆 Conseguido el ' + fecha(si) : '🔒 Aún por conseguir'}</p><div class="botones centro"><button class="prim" data-enter onclick="App.cerrarModal()">Cerrar</button></div>`);
+      if (si) Sonido.premio();
+    }));
   },
+  imgTrofeo(t) { return Tema.id === 'musica' && VITRINA_MUSICA.has(t.id) ? `img/musica/trofeos/v-${t.id}.webp` : `img/trofeos/v-${t.id}.webp`; },
   ver_tienda() {
     const p = this.perfil; $('#ti-monedas').textContent = `💰 ${p.monedas}`;
     const dibujos = {

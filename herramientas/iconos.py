@@ -1,7 +1,7 @@
 """Genera con Gemini los objetos realistas de Teclagol y los recorta con el limpiador de fondos de Rekire.
 
 Uso: python herramientas/iconos.py [grupo|nombre ...]   (sin argumentos: todo lo que falte)
-Grupos: tienda, iconos, trofeos, cromos, mister, musica, cromos-musica, coach.
+Grupos: tienda, iconos, trofeos, vitrina, vitrina-musica, cromos, mister, musica, cromos-musica, coach.
 Claves: Gemini en C:/IAS/shared/gemini-api-key.txt y la del limpiador en shared/credenciales-extra.tsv.
 Nada de eso va al repositorio ni al hosting: solo las imágenes resultantes.
 """
@@ -113,6 +113,65 @@ for n, d in enumerate([
     "a huge spectacular golden cup with emerald details, the ultimate final trophy",
 ], 1):
     encargo("trofeos", f"trofeo-m{n}", IMG / "trofeos" / f"m{n}.webp", "1:1", TROFEO + d + ".")
+
+# Vitrina (grupo vitrina / vitrina-musica): un premio distinto por trofeo; img/trofeos/v-<id>.webp y img/musica/trofeos/v-<id>.webp
+PREMIO = TROFEO + "museum-quality collectible award, rich materials, dramatic studio rim light, slight three-quarter view: "
+for id_, d in {
+    "debut": "a small bronze medal with a green ribbon, a tiny football jersey in relief on the medal",
+    "m10": "a polished silver star-shaped medal hanging from a green and white striped ribbon",
+    "m30": "a golden shield-shaped trophy with a brick wall pattern in relief, standing on a dark wooden base",
+    "est15": "a silver soccer ball trophy on a black glossy base",
+    "est60": "a shining golden soccer ball trophy on a white marble base with gold trim",
+    "racha3": "a bronze cup trophy with a small sculpted flame on top",
+    "racha7": "a golden torch trophy with an orange and red glass flame, on a black base",
+    "limpio": "a clear crystal glass trophy shaped like a football goal frame with a net, on a silver base",
+    "combo40": "a silver lightning bolt trophy on a black base",
+    "combo100": "a golden trophy shaped like a swirling tornado spiral, on a black marble base",
+    "v60": "a bronze trophy of a football boot with small wings",
+    "v120": "a silver rocket-shaped trophy taking off from a round base",
+    "v200": "a golden comet trophy with a long flowing golden tail, on a dark base",
+    "pen": "a golden miniature football goal with a fine net and a tiny ball inside, on a wooden base",
+    "paradas": "a pair of golden goalkeeper gloves on a black pedestal",
+    "goleada": "a tall silver cup with five small golden soccer balls around its base",
+    "base": "a golden trophy shaped like a row of blank computer keyboard keys on a wooden base",
+    "abc": "a golden tower of stacked blank keyboard keys, trophy on a black base",
+    "album10": "a bronze trophy shaped like an open sticker album",
+    "album27": "a thick closed collector album with gold leaf corners on a small display stand",
+    "oro5": "five shining gold trading cards fanned out on a black acrylic stand, blank faces",
+    "escuela1": "a bronze graduation cap trophy on a small base",
+    "escuela5": "a single big silver blank keyboard key trophy on a base",
+    "escuela10": "a golden computer keyboard trophy with a golden graduation cap on top",
+    "arcade1": "a bronze retro arcade joystick trophy on a base",
+    "fiebre": "a red and gold cup trophy wrapped in sculpted metal flames",
+    "regate30": "a silver trophy of a ball curving around a training cone, on a base",
+    "oros": "three golden medals with ribbons hanging from a small black display stand",
+    "diploma": "a rolled parchment diploma tied with a gold ribbon and a red wax seal, on a wooden stand",
+}.items():
+    encargo("vitrina", f"vitrina-{id_}", IMG / "trofeos" / f"v-{id_}.webp", "1:1", PREMIO + d + ".")
+for id_, d in {
+    "debut": "a small bronze medal with a purple ribbon, a tiny microphone in relief on the medal",
+    "m10": "a polished silver star-shaped medal hanging from a purple and pink striped ribbon",
+    "m30": "a golden trophy shaped like a classical column holding a microphone, on a dark base",
+    "est15": "a framed silver vinyl record award, blank label, purple velvet background inside the frame",
+    "est60": "a framed shining gold vinyl record award, blank label, black velvet background inside the frame",
+    "limpio": "a clear crystal tuning fork trophy on a silver base",
+    "combo40": "a silver lightning bolt trophy with pink neon accents on a black base",
+    "combo100": "a golden trophy of a dancer silhouette spinning inside a spiral, on a black marble base",
+    "v60": "a bronze trophy of a musical note with small wings",
+    "v120": "a silver metronome trophy on a black base",
+    "v200": "a golden comet trophy with a long tail of golden music notes, on a dark base",
+    "pen": "a golden vintage stage microphone trophy on a black base",
+    "paradas": "a golden ear-shaped trophy with small golden music notes around it, on a base",
+    "goleada": "a tall silver cup with five small golden stars around its base and pink confetti details",
+    "abc": "a golden tower of stacked blank keyboard keys with a tiny microphone on top",
+    "album10": "a bronze trophy shaped like an open photo card binder",
+    "album27": "a thick closed purple velvet photo card album with gold corners on a display stand",
+    "oro5": "five shining gold photo cards fanned out on a black acrylic stand, blank faces",
+    "arcade1": "a bronze retro arcade joystick trophy with pink neon buttons",
+    "regate30": "a silver karaoke microphone trophy with a swirl of sound waves, on a base",
+    "diploma": "a rolled parchment diploma tied with a purple ribbon and a gold wax seal, on a wooden stand",
+}.items():
+    encargo("vitrina-musica", f"vitrina-musica-{id_}", IMG / "musica" / "trofeos" / f"v-{id_}.webp", "1:1", PREMIO + d + ".")
 
 MUJERES = set("acegilnortvxz")
 PUESTOS = ["goalkeeper wearing a long-sleeved goalkeeper jersey", "defender", "full-back", "midfielder",

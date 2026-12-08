@@ -99,6 +99,12 @@ sustituya a la temporada. Cuatro trofeos propios. Prueba: `node herramientas/pro
   6 acciones y abre una nueva cada 4 aciertos (`Arcade.ACCIONES`). Tres fallos, tarjeta roja. Escucha `keydown` en
   fase de captura para recibir Intro, flechas o Ctrl+letra; solo con teclado físico.
 
+**Vitrina (2026-12-08).** Mueble con baldas (`VITRINA_BALDAS` en `datos.js`), foto de premio por trofeo en
+`img/trofeos/v-<id>.webp` y, en música, `img/musica/trofeos/v-<id>.webp` para los de `VITRINA_MUSICA` (el resto usa la
+de fútbol). Los bloqueados se ven en silueta. Las fotos se hicieron en Gemini web en hojas de 4×4 (la API estaba en su
+tope de gasto), troceadas y recortadas con el limpiador; los encargos equivalentes por API están en
+`herramientas/iconos.py` (grupos `vitrina` y `vitrina-musica`) por si hay que rehacer alguna.
+
 **Más juegos (`arcade-mas.js`, 2026-12-08)**, compartidos por las dos temáticas con su propio texto y fondo
 (`MUSICA.arcadeTxt`). Prueba con un bot que los juega: `node herramientas/probar-mas.js <url> <ancho> <alto> <tema>`.
 

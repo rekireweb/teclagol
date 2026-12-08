@@ -122,6 +122,20 @@ const TROFEOS = [
   { id: 'diploma', ic: '📜', n: 'Diploma', d: 'Supera la prueba final', si: (p) => !!p.diploma },
 ];
 
+// Vitrina: baldas, nivel del premio (color de la placa) y qué trofeos tienen foto propia en la temática de música
+const VITRINA_BALDAS = [
+  ['Temporada', ['debut', 'm10', 'm30', 'est15', 'est60', 'abc', 'base', 'diploma']],
+  ['Constancia y precisión', ['racha3', 'racha7', 'limpio', 'combo40', 'combo100']],
+  ['Velocidad', ['v60', 'v120', 'v200']],
+  ['Partidos y arcade', ['pen', 'paradas', 'goleada', 'arcade1', 'fiebre', 'regate30', 'oros']],
+  ['Colección y escuela', ['album10', 'album27', 'oro5', 'escuela1', 'escuela5', 'escuela10']],
+];
+const VITRINA_BALDAS_MUSICA = VITRINA_BALDAS.map(([n, ids]) => [{ Temporada: 'La gira', 'Partidos y arcade': 'Escenario y arcade' }[n] || n, ids]);
+const VITRINA_NIVEL = { debut: 'bronce', racha3: 'bronce', v60: 'bronce', album10: 'bronce', escuela1: 'bronce', arcade1: 'bronce',
+  est60: 'oro', m30: 'oro', racha7: 'oro', combo100: 'oro', v200: 'oro', album27: 'oro', escuela10: 'oro', oros: 'oro', diploma: 'oro', goleada: 'oro', pen: 'oro', paradas: 'oro', oro5: 'oro' };
+const VITRINA_MUSICA = new Set(['debut', 'm10', 'm30', 'est15', 'est60', 'limpio', 'combo40', 'combo100', 'v60', 'v120', 'v200', 'pen', 'paradas', 'goleada',
+  'album27', 'oro5', 'regate30', 'diploma']);
+
 const TIENDA = {
   camiseta: [
     { id: 'verde', n: 'Verde césped', c: ['#3fa34d', '#ffffff'], e: 'lisa', precio: 0 },
