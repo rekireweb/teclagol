@@ -1,0 +1,135 @@
+{
+ "modulo": "teclagol",
+ "idioma": "es",
+ "sufijo": "estilos",
+ "formato": "vertical",
+ "musica": "edades/mecanografia/audio/musica/menu.mp3",
+ "voz": {
+  "proveedor": "elevenlabs",
+  "voz": "voq0sKWDdgFI9KhF7xbO",
+  "modelo": "eleven_v4",
+  "stability": 0.45,
+  "similarity": 0.8,
+  "speed": 1.02,
+  "idioma": "es"
+ },
+ "escenas": [
+  {
+   "tipo": "gancho",
+   "voz": "¿En casa todavía teclean con dos dedos?",
+   "lineas": [
+    "¿Todavía",
+    "teclean con",
+    "*dos dedos*?"
+   ],
+   "imagen": "clips/e-mundos.png",
+   "subtitulos": false,
+   "pegatina": {
+    "texto": "Gratis",
+    "momento": 0.45,
+    "arriba": 1350,
+    "giro": -8,
+    "lado": "derecha",
+    "verde": true
+   }
+  },
+  {
+   "tipo": "foto",
+   "voz": "Con Teclagol aprenden mecanografía jugando, en el mundo que elijan.",
+   "imagen": "clips/e-mundos.png",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "titulo": "Tecla*gol*",
+   "subtitulo": "Mecanografía jugando · Elige tu mundo"
+  },
+  {
+   "tipo": "beneficio",
+   "numero": 1,
+   "voz": "Fútbol, con penaltis y partidos.",
+   "titulo": "Mundo|*fútbol*",
+   "marco": "movil",
+   "video": "clips/e-futbol-ritmo.mp4",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": [
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "beneficio",
+   "numero": 2,
+   "voz": "K-pop, con karaoke y gira mundial.",
+   "titulo": "Mundo|*K-pop*",
+   "marco": "movil",
+   "video": "clips/e-musica-ritmo.mp4",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": [
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "beneficio",
+   "numero": 3,
+   "voz": "O rock en español.",
+   "titulo": "Mundo|*rock*",
+   "marco": "movil",
+   "video": "clips/e-rock-ritmo.mp4",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": [
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "beneficio",
+   "voz": "El teclado les enseña qué dedo usar, y el curso se adapta a su ritmo.",
+   "titulo": "Cada tecla,|*su dedo*",
+   "marco": "movil",
+   "video": "clips/e-musica-teclear.mp4",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": [
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "beneficio",
+   "voz": "Ganan cromos, trofeos y diploma. Y tú sigues su progreso.",
+   "titulo": "Cromos, trofeos|y *diploma*",
+   "marco": "movil",
+   "captura": "clips/e-rock-album.png",
+   "foco": [
+    0.5,
+    0.4
+   ],
+   "zoom": [
+    1,
+    1.08
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "voz": "Gratis y sin registro. Edades punto rekire punto com, barra mecanografía.",
+   "titulo": "Gratis y|*sin registro*",
+   "boton": "edades.rekire.com/mecanografia",
+   "nota": "Fútbol · K-pop · Rock · Hecho por rekire.com",
+   "subtitulos": false,
+   "respiro": 1.4
+  }
+ ]
+}
