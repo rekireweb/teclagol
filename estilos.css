@@ -1091,3 +1091,6 @@ body[data-tema="rock"] .dip{--acento:#7f1d1d;--acento2:#ea580c;--tinta:#2a120a;-
 .bocadillo .chiste{font-size:.88em;color:var(--suave);margin:.3em 0 .6em;cursor:pointer;line-height:1.35}
 .bocadillo .chiste u{color:var(--acento);font-weight:800;text-decoration:none;white-space:nowrap;margin-left:.3em}
 .chiste-animo{display:block;margin-top:.4em;color:var(--suave)}
+/* Contraataque: la frase salta de línea por palabras y nunca se sale de su caja */
+.frase-contra{white-space:pre-wrap;overflow-wrap:anywhere;max-height:46%;overflow-y:auto;scrollbar-width:none}
+.frase-contra .actual{box-shadow:0 3px 0 #fff}

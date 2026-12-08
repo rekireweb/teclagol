@@ -166,8 +166,7 @@ Tercera temática (`ROCK` en `temas.js`, `body[data-tema="rock"]`): el profe Ton
 estadios pasando por México y Sudamérica, 27 músicos inventados, chupas, guitarras y salas en la tienda. Lo que el rock
 no define lo hereda de la academia de ídolos (`Tema.musical`, `body[data-musical]`, iconos de `img/musica/iconos`).
 Imágenes en `img/rock/` y `img/fondos/rock-*.webp`. **Pendiente:** vídeos y voz de Toni (`video/rock/`, `voz/rock/`): sin
-ellos la charla sale en texto. `video-fuente/rock-provisionales.txt` lista las imágenes provisionales (copias teñidas
-de las de música) que hay que regenerar con `iconos.py cromos-rock coach-rock` y `fondos.py rock-…`.
+ellos la charla sale en texto.
 
 El estilo se cambia desde el propio menú (barra «Estilo»): solo cambia `perfil.tema`; teclas, estrellas, monedas, trofeos
 y lo comprado en cada tienda se conservan.

@@ -291,7 +291,9 @@ const Arcade = {
       this.pintar(s);
     },
     pintar(s) {
-      $('#ar-frase').innerHTML = s.texto.map((c, i) => `<span class="${i < s.pos ? 'hecho' : i === s.pos ? 'actual' : ''}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
+      // Los espacios son espacios de verdad para que la frase salte de línea por palabras (con &nbsp; se salía de la caja)
+      $('#ar-frase').innerHTML = s.texto.map((c, i) => `<span class="${i < s.pos ? 'hecho' : i === s.pos ? 'actual' : ''}">${c === ' ' ? ' ' : esc(c)}</span>`).join('');
+      const act = $('#ar-frase .actual'); if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
       $('#ar-yo').style.left = 6 + (s.pos / s.texto.length) * 88 + '%';
     },
     bucle(s) {
